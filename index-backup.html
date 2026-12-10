@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALERT AI | Eye & Head Monitor</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#edf3ff;
+ font-family:Arial,sans-serif;padding:22px
+}
+header{text-align:center;margin-bottom:22px}
+h1{color:#43d9ff;margin-bottom:6px}
+.sub{color:#91a4c4}
+.container{max-width:1100px;margin:auto}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:14px;margin-bottom:16px
+}
+.card{
+ background:#111b2d;border:1px solid #263a58;
+ border-radius:13px;padding:17px
+}
+.card h3{margin:0 0 12px;color:#9eb3d4;font-size:14px}
+.value{font-size:23px;font-weight:bold;color:#42d9ff}
+.small{font-size:13px;color:#9aacc7;margin-top:8px}
+.camera{
+ position:relative;background:#000;border-radius:14px;
+ overflow:hidden;min-height:260px;border:1px solid #29415f
+}
+video,canvas{
+ width:100%;height:auto;display:block;
+ transform:scaleX(-1)
+}
+canvas{position:absolute;top:0;left:0}
+.camera-label{
+ position:absolute;top:12px;left:12px;background:#101827;
+ padding:7px 11px;border-radius:7px;font-size:12px;z-index:2
+}
+button{
+ background:#12a8d6;color:white;border:0;padding:12px 18px;
+ border-radius:8px;font-weight:bold;cursor:pointer;margin:5px
+}
+button.secondary{background:#263a58}
+button.danger{background:#c43e4c}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{
+ background:#080d18;color:white;border:1px solid #385171;
+ padding:10px;border-radius:7px;width:90px
+}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.status{padding:12px;border-radius:8px;background:#17243a;margin-top:12px}
+.good{color:#49e39a}
+.bad{color:#ff6978}
+.history{max-height:160px;overflow:auto;font-size:13px;color:#bdcbe0}
+.history div{padding:7px;border-bottom:1px solid #263a58}
+footer{text-align:center;color:#7185a5;margin-top:25px;font-size:12px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>⚡ ALERT AI</h1>
+<div class="sub">Eye Closure & Head Position Monitoring System</div>
+</header>
+
+<div class="grid">
+ <div class="card">
+  <h3>EYE STATUS</h3>
+  <div class="value" id="eyeStatus">WAITING</div>
+  <div class="small" id="eyeInfo">Waiting for camera</div>
+ </div>
+ <div class="card">
+  <h3>HEAD POSITION</h3>
+  <div class="value" id="headStatus">WAITING</div>
+  <div class="small" id="headInfo">Waiting for face</div>
+ </div>
+ <div class="card">
+  <h3>ALERT STATUS</h3>
+  <div class="value good" id="alertStatus">READY</div>
+  <div class="small" id="alertInfo">No alert detected</div>
+ </div>
+ <div class="card">
+  <h3>AI STATUS</h3>
+  <div class="value" id="aiStatus">OFFLINE</div>
+  <div class="small" id="aiInfo">Start camera first</div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>LIVE CAMERA</h3>
+ <div class="camera">
+  <div class="camera-label" id="cameraLabel">CAMERA OFF</div>
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas"></canvas>
+ </div>
+
+ <div class="row" style="margin-top:14px">
+  <button id="startBtn" onclick="startCamera()">START CAMERA + AI</button>
+  <button class="danger" onclick="stopEverything()">STOP</button>
+  <button class="secondary" onclick="testBell()">TEST BELL 🔔</button>
+ </div>
+ <div class="status" id="message">Press START CAMERA + AI.</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+ <h3>DETECTION SETTINGS</h3>
+ <div class="row">
+  <label>Alert duration:</label>
+  <input id="duration" type="number" min="1" max="15" value="3">
+  <span>seconds</span>
+ </div>
+ <p class="small">An alert activates when eyes remain closed or the head remains turned for the selected duration.</p>
+</div>
+
+<div class="card" style="margin-top:16px">
+ <h3>OPTIONAL CALIBRATION</h3>
+ <p class="small">Default detection works without calibration. Calibration can improve thresholds for your camera position.</p>
+ <div class="row">
+  <button class="secondary" onclick="captureSample('normal')">NORMAL</button>
+  <button class="secondary" onclick="captureSample('closed')">EYES CLOSED</button>
+  <button class="secondary" onclick="captureSample('left')">LOOK LEFT</button>
+  <button class="secondary" onclick="captureSample('right')">LOOK RIGHT</button>
+ </div>
+ <div class="small" id="sampleInfo">Saved samples: loading...</div>
+ <div class="row" style="margin-top:10px">
+  <button onclick="applyCalibration()">APPLY CALIBRATION</button>
+  <button class="danger" onclick="resetCalibration()">RESET SAMPLES</button>
+ </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+ <h3>EVENT HISTORY</h3>
+ <div class="history" id="history">No events yet.</div>
+</div>
+
+<footer>ALERT AI • Educational computer vision prototype</footer>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let stream = null;
+let faceMesh = null;
+let running = false;
+let processing = false;
+let animationId = null;
+
+let eyeThreshold = 0.20;
+let leftThreshold = 0.40;
+let rightThreshold = 0.60;
+
+let eyeStart = null;
+let headStart = null;
+let activeHead = null;
+let alertActive = false;
+let lastAlert = "";
+
+let latestEAR = null;
+let latestRatio = null;
+let faceFound = false;
+
+const STORAGE_KEY = "alert_ai_v5_calibration";
+let samples = loadSamples();
+
+function setMessage(message, isError=false){
+ const el=document.getElementById("message");
+ el.textContent=message;
+ el.style.color=isError?"#ff6978":"#49e39a";
+}
+
+function setText(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+function durationSeconds(){
+ let value=Number(document.getElementById("duration").value);
+ if(!Number.isFinite(value)) value=3;
+ return Math.max(1,Math.min(15,value));
+}
+
+function distance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function getEAR(p,ids){
+ const [a,b,c,d,e,f]=ids;
+ const vertical1=distance(p[b],p[f]);
+ const vertical2=distance(p[c],p[e]);
+ const horizontal=distance(p[a],p[d]);
+ return (vertical1+vertical2)/(2*horizontal);
+}
+
+function getDirection(ratio){
+ // The preview is mirrored, so direction labels are reversed.
+ if(ratio < leftThreshold) return "RIGHT";
+ if(ratio > rightThreshold) return "LEFT";
+ return "CENTER";
+}
+
+function addHistory(text){
+ const history=document.getElementById("history");
+ if(history.textContent==="No events yet.") history.textContent="";
+ const item=document.createElement("div");
+ item.textContent=new Date().toLocaleTimeString()+" — "+text;
+ history.prepend(item);
+ while(history.children.length>30) history.lastChild.remove();
+}
+
+function playBell(){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass) throw new Error("Audio is not supported");
+  const audio=new AudioContextClass();
+  const now=audio.currentTime;
+
+  [0,0.22,0.44].forEach((delay)=>{
+   const osc=audio.createOscillator();
+   const gain=audio.createGain();
+   osc.type="sine";
+   osc.frequency.setValueAtTime(880,now+delay);
+   gain.gain.setValueAtTime(0.0001,now+delay);
+   gain.gain.exponentialRampToValueAtTime(0.35,now+delay+0.02);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.18);
+   osc.connect(gain);
+   gain.connect(audio.destination);
+   osc.start(now+delay);
+   osc.stop(now+delay+0.2);
+  });
+  setTimeout(()=>audio.close(),1200);
+ }catch(e){
+  setMessage("Sound error: "+e.message,true);
+ }
+}
+
+function testBell(){
+ playBell();
+ addHistory("Bell test");
+}
+
+function triggerAlert(reason){
+ if(alertActive) return;
+ alertActive=true;
+ lastAlert=reason;
+ setText("alertStatus","⚠ ALERT");
+ document.getElementById("alertStatus").className="value bad";
+ setText("alertInfo",reason);
+ addHistory("ALERT: "+reason);
+ playBell();
+}
+
+function clearAlert(){
+ alertActive=false;
+ lastAlert="";
+ setText("alertStatus","READY");
+ document.getElementById("alertStatus").className="value good";
+ setText("alertInfo","No alert detected");
+}
+
+function onResults(results){
+ if(!running) return;
+
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ if(!results.image){
+  return;
+ }
+
+ if(canvas.width!==video.videoWidth || canvas.height!==video.videoHeight){
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+ }
+
+ if(!results.multiFaceLandmarks || !results.multiFaceLandmarks.length){
+  faceFound=false;
+  latestEAR=null;
+  latestRatio=null;
+  setText("eyeStatus","NO FACE");
+  setText("headStatus","NO FACE");
+  setText("aiInfo","Move into camera view");
+  setText("cameraLabel","SEARCHING FOR FACE");
+  eyeStart=null;
+  headStart=null;
+  activeHead=null;
+  clearAlert();
+  return;
+ }
+
+ faceFound=true;
+ const p=results.multiFaceLandmarks[0];
+
+ const leftEAR=getEAR(p,[33,160,158,133,153,144]);
+ const rightEAR=getEAR(p,[362,385,387,263,373,380]);
+ const ear=(leftEAR+rightEAR)/2;
+
+ const ratio=(p[1].x-p[33].x)/(p[263].x-p[33].x);
+
+ latestEAR=ear;
+ latestRatio=ratio;
+
+ const now=Date.now();
+ const required=durationSeconds()*1000;
+
+ const eyesClosed=ear<eyeThreshold;
+ const direction=getDirection(ratio);
+ const headTurned=direction!=="CENTER";
+
+ setText("eyeStatus",eyesClosed?"CLOSED":"OPEN");
+ setText("eyeInfo","EAR: "+ear.toFixed(3));
+ setText("headStatus",direction);
+ setText("headInfo","Face position ratio: "+ratio.toFixed(3));
+ setText("aiInfo","Face detected • Monitoring active");
+ setText("cameraLabel","FACE DETECTED");
+
+ // Eye closure timer
+ if(eyesClosed){
+  if(eyeStart===null) eyeStart=now;
+  const elapsed=now-eyeStart;
+  if(elapsed>=required) triggerAlert("Eyes closed for "+durationSeconds()+" seconds");
+  else setText("alertInfo","Eye timer: "+(elapsed/1000).toFixed(1)+"s");
+ }else{
+  eyeStart=null;
+ }
+
+ // Head turn timer resets when direction changes
+ if(headTurned){
+  if(activeHead!==direction){
+   activeHead=direction;
+   headStart=now;
+  }
+  const elapsed=now-headStart;
+  if(elapsed>=required) triggerAlert("Head turned "+direction+" for "+durationSeconds()+" seconds");
+ }else{
+  activeHead=null;
+  headStart=null;
+ }
+
+ if(!eyesClosed && !headTurned) clearAlert();
+}
+
+async function loadAI(){
+ if(typeof FaceMesh==="undefined"){
+  throw new Error("FaceMesh library did not load. Check your internet connection and refresh.");
+ }
+
+ faceMesh=new FaceMesh({
+  locateFile:(file)=>{
+   return "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/"+file;
+  }
+ });
+
+ faceMesh.setOptions({
+  maxNumFaces:1,
+  refineLandmarks:true,
+  minDetectionConfidence:0.5,
+  minTrackingConfidence:0.5
+ });
+
+ faceMesh.onResults(onResults);
+
+ // Wait for the model to initialise with a frame.
+ await faceMesh.initialize?.();
+}
+
+async function processFrame(){
+ if(!running || !faceMesh || processing) return;
+
+ if(video.readyState>=2 && video.videoWidth>0){
+  processing=true;
+  try{
+   await faceMesh.send({image:video});
+  }catch(error){
+   console.error("FaceMesh frame error:",error);
+   setMessage("AI frame error: "+error.message,true);
+  }finally{
+   processing=false;
+  }
+ }
+ if(running) animationId=requestAnimationFrame(processFrame);
+}
+
+async function startCamera(){
+ if(running) return;
+
+ try{
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+   throw new Error("Camera access unavailable. Use localhost in Chrome.");
+  }
+
+  setMessage("Requesting webcam permission...");
+  setText("aiStatus","STARTING");
+
+  stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},
+   audio:false
+  });
+
+  video.srcObject=stream;
+  await video.play();
+
+  setText("cameraLabel","CAMERA ON");
+  setMessage("Camera working. Loading AI model...");
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
+
+  running=true;
+  setText("aiStatus","LOADING");
+
+  await loadAI();
+
+  setText("aiStatus","ONLINE");
+  setMessage("Camera and AI are running. Look towards the camera.");
+  addHistory("Camera and AI started");
+
+  processFrame();
+
+ }catch(error){
+  console.error(error);
+  running=false;
+  if(stream){
+   stream.getTracks().forEach(track=>track.stop());
+   stream=null;
+  }
+  video.srcObject=null;
+  setText("aiStatus","ERROR");
+  setMessage("ERROR: "+error.message,true);
+ }
+}
+
+async function stopEverything(){
+ running=false;
+ if(animationId) cancelAnimationFrame(animationId);
+ animationId=null;
+
+ if(stream){
+  stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+ }
+
+ if(faceMesh){
+  try{await faceMesh.close();}catch(e){}
+  faceMesh=null;
+ }
+
+ video.srcObject=null;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ eyeStart=null;
+ headStart=null;
+ activeHead=null;
+ faceFound=false;
+ processing=false;
+ clearAlert();
+
+ setText("aiStatus","OFFLINE");
+ setText("eyeStatus","WAITING");
+ setText("headStatus","WAITING");
+ setText("aiInfo","Start camera first");
+ setText("eyeInfo","Waiting for camera");
+ setText("headInfo","Waiting for face");
+ setText("cameraLabel","CAMERA OFF");
+ setMessage("Camera stopped.");
+ addHistory("System stopped");
+}
+
+// OPTIONAL CALIBRATION
+
+function loadSamples(){
+ try{
+  return JSON.parse(localStorage.getItem(STORAGE_KEY))||{
+   normal:[],closed:[],left:[],right:[]
+  };
+ }catch(e){
+  return {normal:[],closed:[],left:[],right:[]};
+ }
+}
+
+function saveSamples(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(samples));
+ updateSampleInfo();
+}
+
+function updateSampleInfo(){
+ const counts=Object.entries(samples)
+  .map(([key,value])=>key.toUpperCase()+": "+value.length)
+  .join(" | ");
+ setText("sampleInfo","Saved samples — "+counts+" • Auto-saved");
+}
+
+function captureSample(type){
+ if(!faceFound){
+  setMessage("First start camera and make sure your face is detected.",true);
+  return;
+ }
+
+ if(type==="normal" || type==="closed"){
+  if(latestEAR===null) return;
+  samples[type].push(latestEAR);
+ }else{
+  if(latestRatio===null) return;
+  samples[type].push(latestRatio);
+ }
+
+ saveSamples();
+ setMessage(type.toUpperCase()+" sample saved automatically.");
+}
+
+function average(values){
+ return values.reduce((a,b)=>a+b,0)/values.length;
+}
+
+function applyCalibration(){
+ if(samples.normal.length<3 || samples.closed.length<3){
+  setMessage("Capture at least 3 NORMAL and 3 EYES CLOSED samples.",true);
+  return;
+ }
+
+ const normalEAR=average(samples.normal);
+ const closedEAR=average(samples.closed);
+
+ if(normalEAR<=closedEAR){
+  setMessage("Samples look incorrect. Capture NORMAL and CLOSED again.",true);
+  return;
+ }
+
+ eyeThreshold=(normalEAR+closedEAR)/2;
+
+ if(samples.left.length>=3 && samples.right.length>=3){
+  const left=average(samples.left);
+  const right=average(samples.right);
+
+  const low=Math.min(left,right);
+  const high=Math.max(left,right);
+
+  if(high-low>0.05){
+   leftThreshold=low+(high-low)*0.35;
+   rightThreshold=low+(high-low)*0.65;
+  }
+ }
+
+ const settings={
+  eyeThreshold,leftThreshold,rightThreshold
+ };
+
+ localStorage.setItem(STORAGE_KEY+"_settings",JSON.stringify(settings));
+ setMessage("Calibration applied and saved!");
+ addHistory("Calibration applied");
+}
+
+function resetCalibration(){
+ if(!confirm("Reset all saved calibration samples and settings?")) return;
+
+ samples={normal:[],closed:[],left:[],right:[]};
+ eyeThreshold=0.20;
+ leftThreshold=0.40;
+ rightThreshold=0.60;
+
+ localStorage.removeItem(STORAGE_KEY);
+ localStorage.removeItem(STORAGE_KEY+"_settings");
+
+ saveSamples();
+ setMessage("Calibration reset. Default detection is active.");
+}
+
+function restoreSettings(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY+"_settings"));
+  if(saved){
+   eyeThreshold=saved.eyeThreshold??eyeThreshold;
+   leftThreshold=saved.leftThreshold??leftThreshold;
+   rightThreshold=saved.rightThreshold??rightThreshold;
+  }
+ }catch(e){}
+}
+
+restoreSettings();
+updateSampleInfo();
+</script>
+</body>
+</html>
+

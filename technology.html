@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technology Architecture — ZENITHS AI</title>
+  <meta name="description" content="Technical deep-dive into ZENITHS AI: MediaPipe FaceMesh landmarks, Eye Aspect Ratio (EAR) mathematics, head yaw trigonometry, and browser Web Audio.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Site Header & Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="brand-link" aria-label="ZENITHS AI Home">
+          <img src="assets/logo.svg" alt="ZENITHS AI" class="brand-logo-img">
+        </a>
+
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="dashboard.html" class="nav-link">Live Dashboard</a></li>
+          <li><a href="technology.html" class="nav-link">Technology</a></li>
+          <li><a href="performance.html" class="nav-link">Performance</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="settings.html" class="nav-link">Settings</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <a href="dashboard.html" class="btn btn-primary btn-sm">Launch Dashboard</a>
+          <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+      <ul class="mobile-nav-list">
+        <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="mobile-nav-link">Live Dashboard</a></li>
+        <li><a href="technology.html" class="mobile-nav-link">Technology</a></li>
+        <li><a href="performance.html" class="mobile-nav-link">Performance</a></li>
+        <li><a href="about.html" class="mobile-nav-link">About</a></li>
+        <li><a href="settings.html" class="mobile-nav-link">Settings</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <section class="section-sm" style="background: var(--surface-alt); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div style="max-width: 780px;">
+        <span class="badge badge-primary" style="margin-bottom: 12px;">Technical Architecture</span>
+        <h1>Engineered for Mathematical Rigor and Privacy</h1>
+        <p class="lead" style="margin-top: 14px;">
+          ZENITHS AI is built on client-side geometric heuristics applied to Google's MediaPipe FaceMesh pipeline. Here is an honest, comprehensive breakdown of our detection mathematics and system architecture.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Technical Articles -->
+  <main class="section">
+    <div class="container container-narrow">
+      <div class="editorial-body">
+
+        <!-- Section 1: MediaPipe FaceMesh -->
+        <h2>1. MediaPipe FaceMesh Pipeline</h2>
+        <p>
+          At the foundation of ZENITHS AI's perception layer is Google's open-source <strong>MediaPipe FaceMesh</strong>. Running via WebAssembly and WebGL directly within the user's browser, it tracks <strong>468 high-precision 3D facial landmarks</strong> in real time (expanded to 478 with refined iris attention).
+        </p>
+        <p>
+          Unlike heavy cloud neural networks that require streaming sensitive video across remote networks, MediaPipe executes frame inference entirely in local memory at 30 to 60 frames per second. No video bytes or identity signatures leave the client device.
+        </p>
+
+        <!-- Technical Transparency Callout -->
+        <div class="card" style="background: var(--bg-subtle); border-left: 4px solid var(--primary); margin: 32px 0;">
+          <h4 style="margin-bottom: 8px;">Engineering Transparency & Prototype Lineage</h4>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0;">
+            ZENITHS AI does not use a proprietary closed-source neural network. Instead, we developed a fast, explainable geometric state engine on top of standard MediaPipe landmarks. While our early research prototype (preserved in <code>main.py</code>) evaluated trained Random Forest classifiers using Scikit-Learn, our production web release utilizes deterministically verified spatial ratios (EAR & Yaw) for zero runtime latency, predictable thresholds, and instant startup without model download delays.
+          </p>
+        </div>
+
+        <!-- Section 2: Eye Closure Mathematics -->
+        <h2>2. Eye Closure Detection: Eye Aspect Ratio (EAR)</h2>
+        <p>
+          To detect drowsiness and prolonged eye closure, ZENITHS AI isolates two sets of six canonical ocular landmarks per eye:
+        </p>
+        <ul>
+          <li><strong>Left Eye Coordinates:</strong> Indices <code>[33, 160, 158, 133, 153, 144]</code></li>
+          <li><strong>Right Eye Coordinates:</strong> Indices <code>[362, 385, 387, 263, 373, 380]</code></li>
+        </ul>
+
+        <div class="math-card">
+          <strong>The Eye Aspect Ratio (EAR) Equation:</strong>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
+            Derived from Soukupová & Čech's computer vision methodology, EAR computes the ratio between two vertical chord lengths and the principal horizontal palpebral aperture width:
+          </p>
+          <div class="math-formula">
+            EAR = ( ||p_2 - p_6|| + ||p_3 - p_5|| ) / ( 2 · ||p_1 - p_4|| )
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0;">
+            Where <code>p_1, p_4</code> represent lateral and medial eye corners, and <code>p_2, p_3, p_5, p_6</code> represent superior and inferior eyelid margins.
+          </p>
+        </div>
+
+        <p>
+          In a fully open, vigilant eye, the EAR typically oscillates between <strong>0.26 and 0.35</strong>. During natural blinks or involuntary eyelid droop, the vertical chords collapse toward zero, causing the EAR to plummet below <strong>0.20</strong> (our default baseline threshold).
+        </p>
+
+        <!-- Section 3: Head Direction Estimation -->
+        <h2>3. Head Direction Estimation: Horizontal Yaw Ratio</h2>
+        <p>
+          Distraction detection is achieved by tracking the relative horizontal displacement of the nasal apex relative to the outer cheek boundaries:
+        </p>
+        <ul>
+          <li><strong>Nasal Apex:</strong> Landmark Index <code>1</code></li>
+          <li><strong>Left Lateral Margin:</strong> Landmark Index <code>33</code></li>
+          <li><strong>Right Lateral Margin:</strong> Landmark Index <code>263</code></li>
+        </ul>
+
+        <div class="math-card">
+          <strong>Horizontal Yaw Ratio Formula:</strong>
+          <div class="math-formula">
+            Ratio = ( x_nose - x_leftCheek ) / ( x_rightCheek - x_leftCheek )
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0;">
+            Under standard central perspective, this ratio hovers near <strong>0.50</strong>. When the user turns their head, the projection shifts:
+          </p>
+          <ul style="margin-top: 8px; font-size: 0.86rem; color: var(--text-muted);">
+            <li><code>Ratio &lt; 0.40</code>: Head turned right (mirrored perspective)</li>
+            <li><code>0.40 ≤ Ratio ≤ 0.60</code>: Head oriented toward central field (Nominal)</li>
+            <li><code>Ratio &gt; 0.60</code>: Head turned left (mirrored perspective)</li>
+          </ul>
+        </div>
+
+        <!-- Section 4: Continuous Duration Tracking -->
+        <h2>4. Continuous Duration Tracking & Temporal Filtering</h2>
+        <p>
+          A critical flaw in naive vision systems is triggering alarms on ordinary physiological blinks (which typically last 100 to 250 milliseconds) or quick glances at the rear-view mirror.
+        </p>
+        <p>
+          ZENITHS AI solves this with a high-resolution monotonic clock:
+        </p>
+        <ul>
+          <li>When eyes close, a timestamp <code>eyeStart = performance.now()</code> is latched.</li>
+          <li>If the eyes open before the configured limit (default: <strong>3.0 seconds</strong>), the timer resets immediately without triggering an alarm.</li>
+          <li>Only if <code>(currentTime - eyeStart) ≥ alertDuration</code> does the state machine transition to an <strong>ALERT ACTIVE</strong> state.</li>
+          <li>The same hysteresis logic applies to sustained head yaw deviation.</li>
+        </ul>
+
+        <!-- Section 5: Web Audio API Synthesis -->
+        <h2>5. Browser-Based Zero-Latency Audio Alerts</h2>
+        <p>
+          Rather than relying on audio file downloads (`.mp3` or `.wav`) that can fail due to network congestion or browser buffering, ZENITHS AI employs the browser's native <strong>Web Audio API</strong> to synthesize an authoritative awareness chime dynamically.
+        </p>
+        <div class="math-card">
+          <strong>Harmonic Synthesis Pipeline:</strong>
+          <div class="math-formula">
+            Dual Oscillators (Sawtooth + Sine, 1046Hz / 880Hz / 720Hz) ➔ Sub-Gain Matrix ➔ Master GainNode ➔ AudioDestination
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0;">
+            A continuous pulsed harmonic sequence produces an unmistakable vigilance alarm with zero storage or network overhead.
+          </p>
+        </div>
+
+        <!-- System Architecture Workflow Diagram Card -->
+        <h2 id="workflow">6. End-to-End System Architecture</h2>
+        <div class="diagram-card">
+          <div class="workflow-steps">
+            <div class="workflow-step">
+              <div class="step-num">A</div>
+              <div class="step-content">
+                <h4>Video Frame Acquisition</h4>
+                <p>Browser MediaStream captures 640x480 video feed at 30fps. Displayed mirrored on canvas for natural user alignment.</p>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-num">B</div>
+              <div class="step-content">
+                <h4>Wasm Neural Inference</h4>
+                <p>MediaPipe extracts 468 landmark vectors per frame. Processed asynchronously using <code>requestAnimationFrame</code> without blocking the UI thread.</p>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-num">C</div>
+              <div class="step-content">
+                <h4>Geometric Vector Engine</h4>
+                <p>Computes instantaneous EAR and Yaw ratios. Validates against active user thresholds stored in localStorage.</p>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-num">D</div>
+              <div class="step-content">
+                <h4>Temporal State Filter</h4>
+                <p>Monitors elapsed duration of abnormal biometric states. Ignores transient glances and normal blinks.</p>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-num">E</div>
+              <div class="step-content">
+                <h4>Telemetry & Alarm Dispatch</h4>
+                <p>Synthesizes Web Audio alarm, renders visual warning canvas boundary, updates session metrics, and appends timestamped telemetry log.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 48px;">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">Test Architecture in Live Dashboard</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-box">
+        <strong>Educational Research Prototype Notice:</strong> ZENITHS AI is an exploratory computer-vision and human-awareness demonstration project. It is not a certified automotive safety device or medical diagnostic system. Do not rely solely upon this software for critical safety applications.
+      </div>
+
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="ZENITHS AI" style="height: 34px;">
+          <p>Intelligent awareness and computer vision technology engineered for on-device privacy, instant responsiveness, and modern vigilance.</p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Live Dashboard</a></li>
+            <li><a href="technology.html">Technology</a></li>
+            <li><a href="performance.html">Performance</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">System</h4>
+          <ul class="footer-links">
+            <li><a href="about.html">About & Vision</a></li>
+            <li><a href="settings.html">Settings</a></li>
+            <li><a href="technology.html#workflow">Workflow Architecture</a></li>
+            <li><a href="dashboard.html">Webcam Monitor</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Privacy & Integrity</h4>
+          <ul class="footer-links">
+            <li><span style="color: var(--primary); font-weight: 500;">Zero Cloud Ingestion</span></li>
+            <li><span style="color: var(--text-muted);">Local WebAssembly</span></li>
+            <li><span style="color: var(--text-muted);">No Cookie Tracking</span></li>
+            <li><span style="color: var(--text-muted);">Client-Side Storage</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <div>&copy; 2026 ZENITHS AI Technologies. All rights reserved.</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+            Made by <strong style="color: var(--primary);">Divyansh Arora</strong> &bull; Class IX | D.A.V. Public School, East of Loni Road
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px;">
+          <a href="about.html" style="color: var(--text-muted); text-decoration: none;">Mission</a>
+          <a href="technology.html" style="color: var(--text-muted); text-decoration: none;">MediaPipe Mesh</a>
+          <a href="settings.html" style="color: var(--text-muted); text-decoration: none;">Preferences</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/settings-storage.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>
