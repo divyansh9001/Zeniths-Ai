@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Active Link Highlighting
   const currentPath = window.location.pathname.split('/').pop() || 'index.html';
-  const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+  const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link, .sidebar-link, .tabbar-link');
   navLinks.forEach(link => {
     const href = link.getAttribute('href');
     if (href === currentPath || (currentPath === '' && href === 'index.html')) {

@@ -60,6 +60,7 @@ class AlertAIDetectionEngine {
 
     this.latestEAR = null;
     this.latestRatio = null;
+    this.earHistory = [];
     this.faceFound = false;
 
     // Metrics for session
@@ -314,65 +315,197 @@ class AlertAIDetectionEngine {
     }
   }
 
-  drawLandmarks(landmarks, width, height) {
+  setMeshOverlay(enabled) {
+    this.meshOverlayEnabled = Boolean(enabled);
+  }
+
+  setSoundEnabled(enabled) {
+    this.soundEnabled = Boolean(enabled);
+    if (!this.soundEnabled) this.stopAlarmLoop();
+  }
+
+  drawLandmarks(landmarks, width, height, state = {}) {
     if (!this.ctx || !this.meshOverlayEnabled) return;
 
-    this.ctx.save();
-    this.ctx.lineWidth = 1.2;
+    const ctx = this.ctx;
+    const isAlert = this.alertActive;
+    const isWarn = Boolean(state.eyesClosed || state.headTurned);
+    const primary = isAlert ? '#EF4444' : isWarn ? '#F59E0B' : '#34D399';
+    const wireAlpha = isAlert ? 0.24 : isWarn ? 0.20 : 0.16;
+    const wireColor = isAlert
+      ? `rgba(239, 68, 68, ${wireAlpha})`
+      : isWarn
+        ? `rgba(245, 158, 11, ${wireAlpha})`
+        : `rgba(52, 211, 153, ${wireAlpha})`;
 
-    // Draw eye contours
-    const drawContour = (ids, strokeColor, fillColor) => {
-      this.ctx.beginPath();
-      ids.forEach((id, index) => {
-        const pt = landmarks[id];
-        const x = pt.x * width;
-        const y = pt.y * height;
-        if (index === 0) this.ctx.moveTo(x, y);
-        else this.ctx.lineTo(x, y);
-      });
-      this.ctx.closePath();
-      if (fillColor) {
-        this.ctx.fillStyle = fillColor;
-        this.ctx.fill();
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    const strokeEdges = (edges, color, lineWidth) => {
+      if (!edges || !edges.length) return;
+      ctx.beginPath();
+      for (let i = 0; i < edges.length; i++) {
+        const edge = edges[i];
+        const a = landmarks[edge[0]];
+        const b = landmarks[edge[1]];
+        if (!a || !b) continue;
+        ctx.moveTo(a.x * width, a.y * height);
+        ctx.lineTo(b.x * width, b.y * height);
       }
-      this.ctx.strokeStyle = strokeColor;
-      this.ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
     };
 
-    // Draw eyes
-    drawContour(this.LEFT_EYE_IDS, 'rgba(169, 187, 174, 0.9)', 'rgba(169, 187, 174, 0.25)');
-    drawContour(this.RIGHT_EYE_IDS, 'rgba(169, 187, 174, 0.9)', 'rgba(169, 187, 174, 0.25)');
-
-    // Draw nose anchor point (1) and head direction indicator
-    const nose = landmarks[1];
-    const leftCheek = landmarks[33];
-    const rightCheek = landmarks[263];
-
-    const nx = nose.x * width;
-    const ny = nose.y * height;
-
-    this.ctx.fillStyle = '#193A3A';
-    this.ctx.beginPath();
-    this.ctx.arc(nx, ny, 3.5, 0, 2 * Math.PI);
-    this.ctx.fill();
-
-    // Subtle face orientation line
-    this.ctx.strokeStyle = 'rgba(25, 58, 58, 0.4)';
-    this.ctx.setLineDash([3, 3]);
-    this.ctx.beginPath();
-    this.ctx.moveTo(leftCheek.x * width, leftCheek.y * height);
-    this.ctx.lineTo(rightCheek.x * width, rightCheek.y * height);
-    this.ctx.stroke();
-    this.ctx.setLineDash([]);
-
-    // If alert active, show subtle elegant warning frame
-    if (this.alertActive) {
-      this.ctx.strokeStyle = 'rgba(196, 62, 76, 0.85)';
-      this.ctx.lineWidth = 4;
-      this.ctx.strokeRect(4, 4, width - 8, height - 8);
+    // 1. Full 468-point MediaPipe tesselation mesh
+    if (typeof FACEMESH_TESSELATION !== 'undefined') {
+      strokeEdges(FACEMESH_TESSELATION, wireColor, 0.55);
     }
 
-    this.ctx.restore();
+    // 2. Structural facial contours
+    if (typeof FACEMESH_FACE_OVAL !== 'undefined') {
+      strokeEdges(FACEMESH_FACE_OVAL, isAlert ? 'rgba(239,68,68,0.65)' : 'rgba(167,243,208,0.42)', 1.1);
+    }
+    if (typeof FACEMESH_LEFT_EYEBROW !== 'undefined') {
+      strokeEdges(FACEMESH_LEFT_EYEBROW, 'rgba(209,250,229,0.55)', 1.0);
+    }
+    if (typeof FACEMESH_RIGHT_EYEBROW !== 'undefined') {
+      strokeEdges(FACEMESH_RIGHT_EYEBROW, 'rgba(209,250,229,0.55)', 1.0);
+    }
+    if (typeof FACEMESH_LIPS !== 'undefined') {
+      strokeEdges(FACEMESH_LIPS, 'rgba(167,243,208,0.38)', 0.9);
+    }
+
+    // 3. Precision Eye Contours (react immediately to closure)
+    const eyeStroke = state.eyesClosed ? '#EF4444' : '#34D399';
+    const eyeFill = state.eyesClosed ? 'rgba(239, 68, 68, 0.16)' : 'rgba(52, 211, 153, 0.08)';
+    const drawLoop = (ids) => {
+      ctx.beginPath();
+      ids.forEach((id, idx) => {
+        const pt = landmarks[id];
+        if (!pt) return;
+        const x = pt.x * width;
+        const y = pt.y * height;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = eyeFill;
+      ctx.fill();
+      ctx.strokeStyle = eyeStroke;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // EAR keypoint dots
+      ctx.fillStyle = eyeStroke;
+      ids.forEach((id) => {
+        const pt = landmarks[id];
+        if (!pt) return;
+        ctx.beginPath();
+        ctx.arc(pt.x * width, pt.y * height, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    if (typeof FACEMESH_LEFT_EYE !== 'undefined') {
+      strokeEdges(FACEMESH_LEFT_EYE, eyeStroke, 1.25);
+    }
+    if (typeof FACEMESH_RIGHT_EYE !== 'undefined') {
+      strokeEdges(FACEMESH_RIGHT_EYE, eyeStroke, 1.25);
+    }
+    drawLoop(this.LEFT_EYE_IDS);
+    drawLoop(this.RIGHT_EYE_IDS);
+
+    // 4. Iris rings & centers (available when refineLandmarks: true)
+    if (typeof FACEMESH_LEFT_IRIS !== 'undefined') {
+      strokeEdges(FACEMESH_LEFT_IRIS, 'rgba(230,239,234,0.85)', 1.0);
+    }
+    if (typeof FACEMESH_RIGHT_IRIS !== 'undefined') {
+      strokeEdges(FACEMESH_RIGHT_IRIS, 'rgba(230,239,234,0.85)', 1.0);
+    }
+    [468, 473].forEach((id) => {
+      const iris = landmarks[id];
+      if (!iris) return;
+      ctx.fillStyle = '#E6EFEA';
+      ctx.beginPath();
+      ctx.arc(iris.x * width, iris.y * height, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 5. Head Yaw axis & nose vector
+    const nose = landmarks[1];
+    const noseBridge = landmarks[168];
+    const leftRef = landmarks[33];
+    const rightRef = landmarks[263];
+    if (nose && leftRef && rightRef) {
+      const nx = nose.x * width;
+      const ny = nose.y * height;
+
+      ctx.strokeStyle = state.headTurned ? 'rgba(245,158,11,0.55)' : 'rgba(230,239,234,0.28)';
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(leftRef.x * width, leftRef.y * height);
+      ctx.lineTo(rightRef.x * width, rightRef.y * height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (noseBridge) {
+        const bx = noseBridge.x * width;
+        const by = noseBridge.y * height;
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      ctx.arc(nx, ny, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 6. Precision corner brackets around face bounding box
+    let minX = 1, maxX = 0, minY = 1, maxY = 0;
+    for (let i = 0; i < this.FACE_CONTOUR_IDS.length; i++) {
+      const pt = landmarks[this.FACE_CONTOUR_IDS[i]];
+      if (!pt) continue;
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    const pad = 12;
+    const x1 = Math.max(6, minX * width - pad);
+    const y1 = Math.max(6, minY * height - pad);
+    const x2 = Math.min(width - 6, maxX * width + pad);
+    const y2 = Math.min(height - 6, maxY * height + pad);
+    const bl = Math.min(22, (x2 - x1) * 0.14);
+
+    ctx.strokeStyle = isAlert ? '#EF4444' : isWarn ? '#F59E0B' : 'rgba(52, 211, 153, 0.72)';
+    ctx.lineWidth = isAlert ? 2.4 : 1.6;
+    ctx.beginPath();
+    // Top-left
+    ctx.moveTo(x1, y1 + bl); ctx.lineTo(x1, y1); ctx.lineTo(x1 + bl, y1);
+    // Top-right
+    ctx.moveTo(x2 - bl, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + bl);
+    // Bottom-left
+    ctx.moveTo(x1, y2 - bl); ctx.lineTo(x1, y2); ctx.lineTo(x1 + bl, y2);
+    // Bottom-right
+    ctx.moveTo(x2 - bl, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - bl);
+    ctx.stroke();
+
+    // 7. Alert frame vignette
+    if (isAlert) {
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, width - 4, height - 4);
+    }
+
+    ctx.restore();
   }
 
   onResults(results) {
@@ -447,6 +580,8 @@ class AlertAIDetectionEngine {
 
     this.latestEAR = ear;
     this.latestRatio = ratio;
+    this.earHistory.push(ear);
+    if (this.earHistory.length > 90) this.earHistory.shift();
 
     const now = Date.now();
     const requiredMs = this.alertDuration * 1000;
@@ -490,13 +625,14 @@ class AlertAIDetectionEngine {
     }
 
     // Draw visual landmark mesh
-    this.drawLandmarks(p, width, height);
+    this.drawLandmarks(p, width, height, { eyesClosed, headTurned, direction, ratio, ear });
 
     this.onStatusUpdate({
       cameraStatus: 'Connected',
       faceDetected: true,
       eyeStatus: eyesClosed ? 'CLOSED' : 'OPEN',
       earValue: ear,
+      earHistory: this.earHistory,
       headDirection: direction,
       headRatio: ratio,
       eyeElapsed: Math.min(eyeElapsed, this.alertDuration),
@@ -774,6 +910,7 @@ class AlertAIDetectionEngine {
     this.eyeStart = null;
     this.headStart = null;
     this.activeHead = null;
+    this.earHistory = [];
     this.faceFound = false;
     this.processing = false;
     this.clearAlert();

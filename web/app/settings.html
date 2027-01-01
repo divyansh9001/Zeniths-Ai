@@ -2,423 +2,192 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>System Settings — ZENITHS AI</title>
-  <meta name="description" content="Configure ZENITHS AI vision parameters, camera input device, alert thresholds, sensitivity sliders, and audio chime profiles.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ZENITHS AI — Settings</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <meta name="theme-color" content="#193A3A">
+  <meta name="theme-color" content="#0A0F0F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-
-  <!-- Site Header & Navigation -->
-  <header class="site-header">
-    <div class="container">
-      <div class="nav-inner">
-        <a href="index.html" class="brand-link" aria-label="ZENITHS AI Home">
-          <img src="assets/logo.svg" alt="ZENITHS AI" class="brand-logo-img">
-        </a>
-        <ul class="nav-menu">
-          <li><a href="index.html" class="nav-link">Monitor</a></li>
-          <li><a href="performance.html" class="nav-link">Performance</a></li>
-          <li><a href="settings.html" class="nav-link">Settings</a></li>
-        </ul>
-
-        <div class="nav-cta">
-          <a href="index.html" class="btn btn-primary btn-sm">Launch Dashboard</a>
-          <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          </button>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="index.html" class="app-brand">
+        <span class="app-brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </span>
+        <div>
+          <span class="app-brand-name">ZENITHS</span>
+          <span class="app-brand-ver">v2.0 · On-Device</span>
         </div>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Monitor</span></a>
+        <a href="performance.html" class="sidebar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Analytics</span></a>
+        <a href="settings.html" class="sidebar-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../index.html" class="sidebar-back"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg><span>Back to Website</span></a>
       </div>
-    </div>
+    </aside>
 
-    <!-- Mobile Navigation Drawer -->
-    <div class="mobile-nav" id="mobileNav">
-      <ul class="mobile-nav-list">
-        <li><a href="index.html" class="mobile-nav-link">Monitor</a></li>
-        <li><a href="performance.html" class="mobile-nav-link">Performance</a></li>
-        <li><a href="settings.html" class="mobile-nav-link">Settings</a></li>
-      </ul>
-    </div>
-  </header>
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">Settings</div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDefaultsBtn">Reset Defaults</button>
+          <button type="submit" form="settingsForm" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </header>
 
-  <!-- Page Header -->
-  <section class="section-sm" style="background: var(--surface-alt); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <div style="max-width: 780px;">
-        <span class="badge badge-primary" style="margin-bottom: 8px;">Hardware & Detection Tuning</span>
-        <h1>Vision & System Preferences</h1>
-        <p class="text-muted" style="margin-bottom: 0;">Customize hardware inputs, alert trigger durations, geometric sensitivity ratios, and audio alarm synthesizers.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Settings Form -->
-  <main class="section">
-    <div class="container container-narrow">
-
-      <form id="settingsForm">
-
-        <!-- Card 1: Camera Hardware Input -->
-        <div class="settings-card">
-          <h3 class="card-title" style="margin-bottom: 20px;">1. Camera Input Device</h3>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Active Optical Sensor</div>
-              <div class="setting-desc">Select your preferred webcam or capture device. Defaults to the primary user-facing camera.</div>
+      <div class="page-content">
+        <form id="settingsForm">
+          <div class="settings-section">
+            <div class="settings-section-title">Detection &amp; Thresholds</div>
+            <div class="setting-row">
+              <div><div class="setting-title">Video Input Device</div><div class="setting-desc">Camera used when ESP32-CAM stream URL is empty.</div></div>
+              <select id="cameraSelect"><option value="">Default Front Camera</option></select>
             </div>
-            <div>
-              <select id="cameraSelect" style="min-width: 240px;">
-                <option value="">Default Front Camera</option>
+            <div class="setting-row">
+              <div><div class="setting-title">Alert Debounce Duration</div><div class="setting-desc">Seconds condition must persist before alarm triggers.</div></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="alertDurationSlider" min="1" max="10" step="0.5" value="3">
+                <span id="alertDurationDisplay" style="font-family:var(--font-mono);min-width:38px;">3.0s</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Eye Closure Detection</div><div class="setting-desc">Track 12 ocular landmarks via EAR.</div></div>
+              <label class="switch"><input type="checkbox" id="eyeToggle" checked><span class="slider-switch"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">EAR Threshold</div><div class="setting-desc">Below this value counts as eyes closed.</div></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="earSlider" min="0.10" max="0.35" step="0.005" value="0.20">
+                <span id="earDisplay" style="font-family:var(--font-mono);min-width:44px;">0.200</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Head Turn Detection</div><div class="setting-desc">Track horizontal yaw via nose/cheek ratio.</div></div>
+              <label class="switch"><input type="checkbox" id="headToggle" checked><span class="slider-switch"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Yaw Right Bound</div><div class="setting-desc">Below this ratio flags right head turn (mirrored).</div></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="leftRatioSlider" min="0.20" max="0.48" step="0.01" value="0.40">
+                <span id="leftRatioDisplay" style="font-family:var(--font-mono);min-width:36px;">0.40</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Yaw Left Bound</div><div class="setting-desc">Above this ratio flags left head turn (mirrored).</div></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="rightRatioSlider" min="0.52" max="0.80" step="0.01" value="0.60">
+                <span id="rightRatioDisplay" style="font-family:var(--font-mono);min-width:36px;">0.60</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Alerts &amp; Display</div>
+            <div class="setting-row">
+              <div><div class="setting-title">Audible Alarm</div><div class="setting-desc">Dual-harmonic Web Audio tone on alert.</div></div>
+              <label class="switch"><input type="checkbox" id="soundToggle" checked><span class="slider-switch"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Alarm Volume</div><div class="setting-desc">Output gain (0% to 100%).</div></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.85">
+                <span id="volumeDisplay" style="font-family:var(--font-mono);min-width:38px;">85%</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Alarm Tone</div><div class="setting-desc">Frequency profile for alert synthesis.</div></div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="toneSelect">
+                  <option value="calm">Calm (720 Hz)</option>
+                  <option value="standard">Standard (880 Hz)</option>
+                  <option value="urgent" selected>Urgent (1046 Hz)</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="testAudioBtn">Test</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">468-Point FaceMesh Overlay</div><div class="setting-desc">Render tesselation mesh, eye loops, iris rings, and yaw vector.</div></div>
+              <label class="switch"><input type="checkbox" id="meshToggle" checked><span class="slider-switch"></span></label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Performance, Mobile &amp; ESP32 Software Bridge</div>
+            <div class="setting-row">
+              <div><div class="setting-title">Target Inference Rate (FPS)</div><div class="setting-desc">Cap FaceMesh rate to save battery on Android APK and laptops.</div></div>
+              <select id="fpsSelect">
+                <option value="15">15 FPS (Battery Saver)</option>
+                <option value="24" selected>24 FPS (Balanced)</option>
+                <option value="30">30 FPS (High Speed)</option>
               </select>
             </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Temporal Trigger Duration -->
-        <div class="settings-card">
-          <h3 class="card-title" style="margin-bottom: 20px;">2. Temporal Alert Thresholds</h3>
-
-          <div class="settings-group">
             <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Alert Trigger Duration</div>
-                <div class="setting-desc">Sustained duration an abnormal state (eyes closed or head turned) must persist before an alert fires. Prevents false alarms from normal blinks.</div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <input type="range" id="alertDurationSlider" min="1" max="10" step="0.5" value="3" style="width: 140px;">
-                <span id="alertDurationDisplay" style="font-weight: 700; font-family: monospace; min-width: 45px; text-align: right;">3.0s</span>
-              </div>
+              <div><div class="setting-title">Screen Wake Lock</div><div class="setting-desc">Keep screen awake while monitoring is running.</div></div>
+              <label class="switch"><input type="checkbox" id="wakeLockToggle" checked><span class="slider-switch"></span></label>
             </div>
-          </div>
-
-          <div class="settings-group">
             <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Eye Closure Detection</div>
-                <div class="setting-desc">Actively monitor palpebral fissure collapse and calculate Eye Aspect Ratio (EAR).</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="eyeToggle" checked>
-                <span class="slider-switch"></span>
-              </label>
+              <div><div class="setting-title">Haptic Vibration Alerts</div><div class="setting-desc">Vibrate on Android/mobile alongside audio alarm.</div></div>
+              <label class="switch"><input type="checkbox" id="vibrationToggle" checked><span class="slider-switch"></span></label>
             </div>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Head Movement & Yaw Detection</div>
-              <div class="setting-desc">Actively monitor facial yaw ratio and alert on sustained lateral gaze abandonment.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="headToggle" checked>
-              <span class="slider-switch"></span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Card 3: Sensitivity Calibrations -->
-        <div class="settings-card">
-          <h3 class="card-title" style="margin-bottom: 20px;">3. Sensitivity & Geometric Baselines</h3>
-
-          <div class="settings-group">
             <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Eye Aspect Ratio (EAR) Threshold</div>
-                <div class="setting-desc">EAR value below which the eye is classified as closed. Recommended standard: 0.200.</div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <input type="range" id="earSlider" min="0.14" max="0.28" step="0.01" value="0.20" style="width: 140px;">
-                <span id="earDisplay" style="font-weight: 700; font-family: monospace; min-width: 45px; text-align: right;">0.200</span>
-              </div>
+              <div><div class="setting-title">Enable ESP32 / ESP32-CAM Bridge</div><div class="setting-desc">Optional client-side hook to teammate's ESP32 hardware.</div></div>
+              <label class="switch"><input type="checkbox" id="esp32Toggle"><span class="slider-switch"></span></label>
             </div>
-          </div>
-
-          <div class="settings-group">
             <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Head Turn Right Ratio Margin</div>
-                <div class="setting-desc">Yaw ratio below which the head is detected as turned to the right. Baseline: 0.40.</div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <input type="range" id="leftRatioSlider" min="0.25" max="0.45" step="0.01" value="0.40" style="width: 140px;">
-                <span id="leftRatioDisplay" style="font-weight: 700; font-family: monospace; min-width: 45px; text-align: right;">0.40</span>
-              </div>
+              <div><div class="setting-title">ESP32-CAM Stream URL</div><div class="setting-desc">Optional MJPEG stream (leave blank for device camera).</div></div>
+              <input type="url" id="esp32CamUrlInput" placeholder="http://192.168.4.1:81/stream">
             </div>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Head Turn Left Ratio Margin</div>
-              <div class="setting-desc">Yaw ratio above which the head is detected as turned to the left. Baseline: 0.60.</div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <input type="range" id="rightRatioSlider" min="0.55" max="0.75" step="0.01" value="0.60" style="width: 140px;">
-              <span id="rightRatioDisplay" style="font-weight: 700; font-family: monospace; min-width: 45px; text-align: right;">0.60</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 4: Audio Alarm Configuration -->
-        <div class="settings-card">
-          <h3 class="card-title" style="margin-bottom: 20px;">4. Browser Audio & Chime Synthesis</h3>
-
-          <div class="settings-group">
             <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Audible Alarm Dispatch</div>
-                <div class="setting-desc">Synthesize an instant multi-pulse sine chime via the browser Web Audio API upon alert violation.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="soundToggle" checked>
-                <span class="slider-switch"></span>
-              </label>
+              <div><div class="setting-title">ESP32 Alert Endpoint (WS / HTTP)</div><div class="setting-desc">Notified when alerts trigger or clear.</div></div>
+              <input type="url" id="esp32ControlUrlInput" placeholder="ws://192.168.4.1/ws">
             </div>
           </div>
 
-          <div class="settings-group">
-            <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Alarm Output Volume</div>
-                <div class="setting-desc">Master gain level for alert chimes.</div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <input type="range" id="volumeSlider" min="0.05" max="1.0" step="0.05" value="0.85" style="width: 140px;">
-                <span id="volumeDisplay" style="font-weight: 700; font-family: monospace; min-width: 45px; text-align: right;">85%</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-group">
-            <div class="setting-row">
-              <div class="setting-info">
-                <div class="setting-title">Harmonic Frequency Tone</div>
-                <div class="setting-desc">Choose between a calm advisory chime, standard awareness frequency, or urgent warning pitch.</div>
-              </div>
-              <div>
-                <select id="toneSelect" style="min-width: 180px;">
-                  <option value="calm">Calm Chime (720 Hz)</option>
-                  <option value="standard">Standard Chime (880 Hz)</option>
-                  <option value="urgent" selected>Urgent Warning (1046 Hz)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Test Audio Alarm</div>
-              <div class="setting-desc">Preview the synthesized chime with your current volume and frequency settings.</div>
-            </div>
-            <div>
-              <button type="button" class="btn btn-secondary btn-sm" id="testAudioBtn">
-                <span>Play Test Chime</span> 🔔
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 5: Display Overlays -->
-        <div class="settings-card">
-          <h3 class="card-title" style="margin-bottom: 20px;">5. Viewport Overlays</h3>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Canvas Landmark Mesh Overlay</div>
-              <div class="setting-desc">Render ocular contours, nose orientation vectors, and alignment reticles on top of the live camera feed.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="meshToggle" checked>
-              <span class="slider-switch"></span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Card 6: Performance, Mobile & ESP32 Software Bridge -->
-        <div class="settings-card">
-          <h3 class="card-title" style="margin-bottom: 20px;">6. Performance, Mobile &amp; ESP32 Software Bridge</h3>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Target Inference Rate (FPS)</div>
-              <div class="setting-desc">Cap FaceMesh processing rate to balance battery life and responsiveness on mobile APK and laptops.</div>
-            </div>
-            <select id="fpsSelect" style="min-width: 150px;">
-              <option value="15">15 FPS (Battery Saver)</option>
-              <option value="24" selected>24 FPS (Balanced)</option>
-              <option value="30">30 FPS (High Speed)</option>
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Screen Wake Lock</div>
-              <div class="setting-desc">Prevent screen from dimming or sleeping while active monitoring is running.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="wakeLockToggle" checked>
-              <span class="slider-switch"></span>
-            </label>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Haptic Vibration Alerts</div>
-              <div class="setting-desc">Trigger device vibration pulses on Android/mobile alongside audio alarms.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="vibrationToggle" checked>
-              <span class="slider-switch"></span>
-            </label>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Enable ESP32 / ESP32-CAM Bridge</div>
-              <div class="setting-desc">Optional software hook to stream from an ESP32-CAM or forward alerts to an ESP32 endpoint.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="esp32Toggle">
-              <span class="slider-switch"></span>
-            </label>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">ESP32-CAM MJPEG Stream URL (Optional)</div>
-              <div class="setting-desc">Leave blank to use your device camera. Example: http://192.168.4.1:81/stream</div>
-            </div>
-            <input type="url" id="esp32CamUrlInput" placeholder="http://192.168.4.1:81/stream" style="min-width: 240px; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);">
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">ESP32 Alert Endpoint (WS or HTTP)</div>
-              <div class="setting-desc">Optional WebSocket or HTTP endpoint notified when an alert starts/clears.</div>
-            </div>
-            <input type="url" id="esp32ControlUrlInput" placeholder="ws://192.168.4.1/ws" style="min-width: 240px; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);">
-          </div>
-        </div>
-
-        <!-- Actions Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 32px;">
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <button type="submit" class="btn btn-primary btn-lg">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>Save Preferences</span>
-            </button>
-            <button type="button" class="btn btn-secondary btn-lg" id="resetDefaultsBtn">Reset to Defaults</button>
-          </div>
-
-          <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <button type="submit" class="btn btn-primary">Save Preferences</button>
             <button type="button" class="btn btn-danger btn-sm" id="clearStorageBtn">Clear Stored Session Data</button>
           </div>
-        </div>
-
-      </form>
-
-    </div>
-  </main>
-
-  <!-- Site Footer -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="disclaimer-box">
-        <strong>Educational Research Prototype Notice:</strong> ZENITHS AI is an exploratory computer-vision and human-awareness demonstration project. It is not a certified automotive safety device or medical diagnostic system. Do not rely solely upon this software for critical safety applications.
+        </form>
       </div>
+    </main>
+  </div>
 
-      <div class="footer-top">
-        <div class="footer-brand">
-          <img src="assets/logo.svg" alt="ZENITHS AI" style="height: 34px;">
-          <p>Intelligent awareness and computer vision technology engineered for on-device privacy, instant responsiveness, and modern vigilance.</p>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">Navigation</h4>
-          <ul class="footer-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html">Live Dashboard</a></li>
-            <li><a href="technology.html">Technology</a></li>
-            <li><a href="performance.html">Performance</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">System</h4>
-          <ul class="footer-links">
-            <li><a href="about.html">About & Vision</a></li>
-            <li><a href="settings.html">Settings</a></li>
-            <li><a href="technology.html#workflow">Workflow Architecture</a></li>
-            <li><a href="index.html">Webcam Monitor</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">Privacy & Integrity</h4>
-          <ul class="footer-links">
-            <li><span style="color: var(--primary); font-weight: 500;">Zero Cloud Ingestion</span></li>
-            <li><span style="color: var(--text-muted);">Local WebAssembly</span></li>
-            <li><span style="color: var(--text-muted);">No Cookie Tracking</span></li>
-            <li><span style="color: var(--text-muted);">Client-Side Storage</span></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <div>
-          <div>&copy; 2026 ZENITHS AI Technologies. All rights reserved.</div>
-          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
-            Made by <strong style="color: var(--primary);">Divyansh Arora</strong> &bull; Class IX | D.A.V. Public School, East of Loni Road
-          </div>
-        </div>
-        <div style="display: flex; gap: 20px;">
-          <a href="about.html" style="color: var(--text-muted); text-decoration: none;">Mission</a>
-          <a href="technology.html" style="color: var(--text-muted); text-decoration: none;">MediaPipe Mesh</a>
-          <a href="settings.html" style="color: var(--text-muted); text-decoration: none;">Preferences</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <nav class="mobile-tabbar">
+    <a href="index.html" class="tabbar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Monitor</span></a>
+    <a href="performance.html" class="tabbar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Analytics</span></a>
+    <a href="settings.html" class="tabbar-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg><span>Settings</span></a>
+  </nav>
 
   <script src="js/settings-storage.js"></script>
   <script src="js/nav.js"></script>
-
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const form = document.getElementById('settingsForm');
       const cameraSelect = document.getElementById('cameraSelect');
-
       const alertDurationSlider = document.getElementById('alertDurationSlider');
       const alertDurationDisplay = document.getElementById('alertDurationDisplay');
-
       const eyeToggle = document.getElementById('eyeToggle');
       const headToggle = document.getElementById('headToggle');
-
       const earSlider = document.getElementById('earSlider');
       const earDisplay = document.getElementById('earDisplay');
-
       const leftRatioSlider = document.getElementById('leftRatioSlider');
       const leftRatioDisplay = document.getElementById('leftRatioDisplay');
-
       const rightRatioSlider = document.getElementById('rightRatioSlider');
       const rightRatioDisplay = document.getElementById('rightRatioDisplay');
-
       const soundToggle = document.getElementById('soundToggle');
       const volumeSlider = document.getElementById('volumeSlider');
       const volumeDisplay = document.getElementById('volumeDisplay');
       const toneSelect = document.getElementById('toneSelect');
       const testAudioBtn = document.getElementById('testAudioBtn');
-
       const meshToggle = document.getElementById('meshToggle');
       const fpsSelect = document.getElementById('fpsSelect');
       const wakeLockToggle = document.getElementById('wakeLockToggle');
@@ -429,52 +198,38 @@
       const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
       const clearStorageBtn = document.getElementById('clearStorageBtn');
 
-      // Populate Cameras
       async function populateCameras() {
-        if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-          try {
-            const devices = await navigator.mediaDevices.enumerateDevices();
-            const videoDevices = devices.filter(d => d.kind === 'videoinput');
-            const savedSettings = SettingsStorage.getSettings();
-
-            cameraSelect.innerHTML = '<option value="">Default Front Camera</option>';
-            videoDevices.forEach((device, index) => {
-              const option = document.createElement('option');
-              option.value = device.deviceId;
-              option.textContent = device.label || `Camera ${index + 1} (${device.deviceId.slice(0, 8)}...)`;
-              if (device.deviceId === savedSettings.selectedCameraId) {
-                option.selected = true;
-              }
-              cameraSelect.appendChild(option);
-            });
-          } catch (e) {
-            console.warn('Unable to enumerate camera devices:', e);
-          }
-        }
+        if (!navigator.mediaDevices?.enumerateDevices) return;
+        try {
+          const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+          const s = SettingsStorage.getSettings();
+          cameraSelect.innerHTML = '<option value="">Default Front Camera</option>';
+          devices.forEach((d, i) => {
+            const opt = document.createElement('option');
+            opt.value = d.deviceId;
+            opt.textContent = d.label || `Camera ${i + 1}`;
+            if (d.deviceId === s.selectedCameraId) opt.selected = true;
+            cameraSelect.appendChild(opt);
+          });
+        } catch (e) {}
       }
 
-      function loadFormValues() {
+      function loadForm() {
         const s = SettingsStorage.getSettings();
         alertDurationSlider.value = s.alertDuration;
         alertDurationDisplay.textContent = Number(s.alertDuration).toFixed(1) + 's';
-
         eyeToggle.checked = s.eyeDetectionEnabled;
         headToggle.checked = s.headDetectionEnabled;
-
         earSlider.value = s.eyeThreshold;
         earDisplay.textContent = Number(s.eyeThreshold).toFixed(3);
-
         leftRatioSlider.value = s.leftThreshold;
         leftRatioDisplay.textContent = Number(s.leftThreshold).toFixed(2);
-
         rightRatioSlider.value = s.rightThreshold;
         rightRatioDisplay.textContent = Number(s.rightThreshold).toFixed(2);
-
         soundToggle.checked = s.soundEnabled;
         volumeSlider.value = s.soundVolume;
         volumeDisplay.textContent = Math.round(s.soundVolume * 100) + '%';
         toneSelect.value = s.soundTone;
-
         meshToggle.checked = s.meshOverlayEnabled;
         fpsSelect.value = String(s.targetFps || 24);
         wakeLockToggle.checked = s.wakeLockEnabled !== false;
@@ -484,82 +239,39 @@
         esp32ControlUrlInput.value = s.esp32ControlUrl || '';
       }
 
-      // Slider dynamic labels
-      alertDurationSlider.addEventListener('input', () => {
-        alertDurationDisplay.textContent = Number(alertDurationSlider.value).toFixed(1) + 's';
-      });
+      alertDurationSlider.addEventListener('input', () => alertDurationDisplay.textContent = Number(alertDurationSlider.value).toFixed(1) + 's');
+      earSlider.addEventListener('input', () => earDisplay.textContent = Number(earSlider.value).toFixed(3));
+      leftRatioSlider.addEventListener('input', () => leftRatioDisplay.textContent = Number(leftRatioSlider.value).toFixed(2));
+      rightRatioSlider.addEventListener('input', () => rightRatioDisplay.textContent = Number(rightRatioSlider.value).toFixed(2));
+      volumeSlider.addEventListener('input', () => volumeDisplay.textContent = Math.round(volumeSlider.value * 100) + '%');
 
-      earSlider.addEventListener('input', () => {
-        earDisplay.textContent = Number(earSlider.value).toFixed(3);
-      });
-
-      leftRatioSlider.addEventListener('input', () => {
-        leftRatioDisplay.textContent = Number(leftRatioSlider.value).toFixed(2);
-      });
-
-      rightRatioSlider.addEventListener('input', () => {
-        rightRatioDisplay.textContent = Number(rightRatioSlider.value).toFixed(2);
-      });
-
-      volumeSlider.addEventListener('input', () => {
-        volumeDisplay.textContent = Math.round(volumeSlider.value * 100) + '%';
-      });
-
-      // Sound test
       testAudioBtn.addEventListener('click', () => {
         try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          const audio = new AudioContextClass();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const audio = new AC();
           const now = audio.currentTime;
           const freq = toneSelect.value === 'calm' ? 720 : toneSelect.value === 'standard' ? 880 : 1046;
-          const overtone = toneSelect.value === 'calm' ? 960 : toneSelect.value === 'standard' ? 1174 : 1396;
           const vol = Number.isFinite(Number(volumeSlider.value)) ? Number(volumeSlider.value) : 0.85;
-
-          // Play two crisp, loud attention bursts
-          [0, 0.42].forEach(delay => {
-            const masterGain = audio.createGain();
-            masterGain.gain.setValueAtTime(0.0001, now + delay);
-            masterGain.gain.linearRampToValueAtTime(0.75 * vol, now + delay + 0.02);
-            masterGain.gain.setValueAtTime(0.70 * vol, now + delay + 0.28);
-            masterGain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.34);
-            masterGain.connect(audio.destination);
-
-            const osc1 = audio.createOscillator();
-            osc1.type = 'sawtooth';
-            osc1.frequency.setValueAtTime(freq, now + delay);
-
-            const osc2 = audio.createOscillator();
-            osc2.type = 'sine';
-            osc2.frequency.setValueAtTime(overtone, now + delay);
-
-            const g1 = audio.createGain();
-            g1.gain.value = 0.55;
-            const g2 = audio.createGain();
-            g2.gain.value = 0.45;
-
-            osc1.connect(g1);
-            osc2.connect(g2);
-            g1.connect(masterGain);
-            g2.connect(masterGain);
-
-            osc1.start(now + delay);
-            osc2.start(now + delay);
-            osc1.stop(now + delay + 0.35);
-            osc2.stop(now + delay + 0.35);
-          });
-
-          setTimeout(() => audio.close(), 1400);
-          showToast(`Loud alarm tested: ${toneSelect.value.toUpperCase()} (${Math.round(vol * 100)}% vol) 🔔`);
-        } catch (e) {
-          showToast('Audio test failed: ' + e.message);
-        }
+          const gain = audio.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.6 * vol, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+          gain.connect(audio.destination);
+          const osc = audio.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.connect(gain);
+          osc.start(now);
+          osc.stop(now + 0.36);
+          setTimeout(() => audio.close(), 500);
+          showToast(`Alarm preview (${Math.round(vol * 100)}%)`);
+        } catch (e) {}
       });
 
-      // Save Form
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const newSettings = {
+        SettingsStorage.saveSettings({
           selectedCameraId: cameraSelect.value,
           alertDuration: Number(alertDurationSlider.value),
           eyeDetectionEnabled: eyeToggle.checked,
@@ -577,31 +289,27 @@
           esp32Enabled: esp32Toggle.checked,
           esp32CamUrl: esp32CamUrlInput.value.trim(),
           esp32ControlUrl: esp32ControlUrlInput.value.trim()
-        };
-
-        SettingsStorage.saveSettings(newSettings);
-        showToast('✓ Preferences saved successfully');
+        });
+        showToast('Preferences saved');
       });
 
-      // Reset Defaults
       resetDefaultsBtn.addEventListener('click', () => {
-        if (confirm('Reset all detection parameters to system defaults?')) {
+        if (confirm('Reset all settings to defaults?')) {
           SettingsStorage.resetSettings();
-          loadFormValues();
-          showToast('Preferences restored to defaults');
+          loadForm();
+          showToast('Defaults restored');
         }
       });
 
-      // Clear Local Sessions
       clearStorageBtn.addEventListener('click', () => {
-        if (confirm('Clear all recorded session history and alert events from localStorage?')) {
+        if (confirm('Clear all stored sessions and alert logs?')) {
           SettingsStorage.clearAllData();
-          showToast('Locally stored session data cleared');
+          showToast('Session data cleared');
         }
       });
 
       populateCameras();
-      loadFormValues();
+      loadForm();
     });
   </script>
 </body>
