@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Trained ML artifacts
+model/*.pkl
+model/*.joblib
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Node / Build (if added later)
+node_modules/
+dist/
+
