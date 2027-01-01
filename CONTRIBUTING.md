@@ -23,3 +23,4 @@ This checks all HTML asset/script/link paths, documentation image links, Python 
 2. Keep changes focused and update relevant docs under `docs/` if behavior or layout changes.
 3. Run `python tests/smoke_check.py` and confirm it prints `PASS`.
 4. Open a pull request describing what changed and why.
+

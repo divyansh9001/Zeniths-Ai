@@ -15,7 +15,7 @@ ZENITHS AI is a client-side computer vision system designed for real-time vigila
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline diagram, folder layout, EAR & Yaw math, debounce state machine, Web Audio synthesis |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | `AlertAIDetectionEngine`, `SettingsStorage`, `localStorage` schemas, `main.py` reference |
 | [docs/SETUP_AND_USAGE.md](docs/SETUP_AND_USAGE.md) | Local server instructions, configuration guide, Python setup, troubleshooting |
-| [docs/CIRCUIT_WIRING.md](docs/CIRCUIT_WIRING.md) | Reference circuit wiring charts (SVG + ASCII + BOM/pinouts) for Arduino Uno/Nano, ESP32, and Raspberry Pi |
+| [docs/CIRCUIT_WIRING.md](docs/CIRCUIT_WIRING.md) | Hardware architecture & wiring charts (ESP32-CAM → Server → ESP32 → Bluetooth Speaker) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Repo layout rules, local smoke check, and PR workflow |
 
 ---

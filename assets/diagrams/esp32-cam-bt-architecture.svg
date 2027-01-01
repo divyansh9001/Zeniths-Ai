@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="920" height="460" fill="#F7F8F5" rx="14"/>
+  <rect x="16" y="16" width="888" height="428" fill="#FFFFFF" stroke="#D7DFDA" stroke-width="1.5" rx="10"/>
+
+  <!-- Title -->
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#193A3A">ZENITHS AI — ESP32-CAM + Detection Server + ESP32 Bluetooth Speaker Architecture</text>
+  <text x="40" y="74" font-size="12.5" fill="#5A6E69">End-to-end hardware wiring, 5V power rail, Wi-Fi frame streaming, server inference, and Classic BT A2DP voice alerts</text>
+
+  <!-- 5V / 2A Power Supply -->
+  <rect x="40" y="340" width="210" height="72" rx="9" fill="#FFF8E1" stroke="#D97706" stroke-width="2"/>
+  <text x="145" y="366" font-size="13" font-weight="700" fill="#92400E" text-anchor="middle">5V / 2A DC Power Supply</text>
+  <text x="145" y="384" font-size="10.5" fill="#92400E" text-anchor="middle">(or fused 12V→5V Buck in vehicle)</text>
+  <text x="145" y="400" font-size="10" fill="#B45309" text-anchor="middle">+ 470 µF cap across ESP32-CAM 5V/GND</text>
+
+  <!-- ESP32-CAM Block -->
+  <rect x="45" y="130" width="200" height="150" rx="10" fill="#193A3A"/>
+  <text x="145" y="160" font-size="15" font-weight="700" fill="#F7F8F5" text-anchor="middle">ESP32-CAM</text>
+  <text x="145" y="178" font-size="11.5" fill="#A9BBAE" text-anchor="middle">AI-Thinker (OV2640 Camera)</text>
+  <rect x="65" y="194" width="160" height="44" rx="6" fill="#254E4E"/>
+  <text x="145" y="213" font-size="10.5" fill="#FFFFFF" text-anchor="middle">Captures JPEG / MJPEG</text>
+  <text x="145" y="229" font-size="10.5" fill="#A9BBAE" text-anchor="middle">Streams over Wi-Fi</text>
+  <text x="115" y="266" font-size="10.5" font-weight="700" fill="#FFD166" text-anchor="middle">5V</text>
+  <text x="175" y="266" font-size="10.5" font-weight="700" fill="#A9BBAE" text-anchor="middle">GND</text>
+
+  <!-- Power lines: PSU -> ESP32-CAM -->
+  <line x1="115" y1="340" x2="115" y2="280" stroke="#D97706" stroke-width="2.5"/>
+  <line x1="175" y1="340" x2="175" y2="280" stroke="#2C3E50" stroke-width="2.5"/>
+
+  <!-- Detection Server Block -->
+  <rect x="335" y="116" width="235" height="178" rx="10" fill="#E9EFEA" stroke="#193A3A" stroke-width="2.2"/>
+  <text x="452" y="146" font-size="15" font-weight="700" fill="#193A3A" text-anchor="middle">Detection Server</text>
+  <text x="452" y="164" font-size="11.5" fill="#4A5E59" text-anchor="middle">PC / Laptop / Cloud (Python)</text>
+  <rect x="355" y="178" width="195" height="100" rx="7" fill="#FFFFFF" stroke="#C6D2CA" stroke-width="1.2"/>
+  <text x="452" y="198" font-size="11" font-weight="600" fill="#193A3A" text-anchor="middle">1. Receive JPEG / MJPEG frames</text>
+  <text x="452" y="218" font-size="11" font-weight="600" fill="#193A3A" text-anchor="middle">2. MediaPipe FaceMesh (468 pts)</text>
+  <text x="452" y="238" font-size="11" font-weight="600" fill="#193A3A" text-anchor="middle">3. EAR (&lt; 0.20) &amp; Yaw (0.4–0.6)</text>
+  <text x="452" y="258" font-size="11" font-weight="600" fill="#193A3A" text-anchor="middle">4. Debounce (3s) → Alert State</text>
+
+  <!-- Wi-Fi Arrow: ESP32-CAM -> Server -->
+  <line x1="245" y1="205" x2="325" y2="205" stroke="#2563EB" stroke-width="2.6" stroke-dasharray="6,4"/>
+  <polygon points="325,199 335,205 325,211" fill="#2563EB"/>
+  <text x="290" y="192" font-size="10.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">Wi-Fi</text>
+  <text x="290" y="222" font-size="9.5" fill="#1D4ED8" text-anchor="middle">HTTP / MJPEG</text>
+
+  <!-- ESP32 Audio Node Block -->
+  <rect x="650" y="130" width="215" height="150" rx="10" fill="#1E2F2F"/>
+  <text x="757" y="160" font-size="15" font-weight="700" fill="#F7F8F5" text-anchor="middle">ESP32 DevKit</text>
+  <text x="757" y="178" font-size="11" fill="#A9BBAE" text-anchor="middle">Original ESP32 (Classic BT)</text>
+  <rect x="668" y="194" width="179" height="44" rx="6" fill="#2A4444"/>
+  <text x="757" y="213" font-size="10.5" fill="#FFFFFF" text-anchor="middle">Wi-Fi Alert Listener +</text>
+  <text x="757" y="229" font-size="10.5" fill="#A9BBAE" text-anchor="middle">A2DP Voice Alert Source</text>
+  <text x="725" y="266" font-size="10.5" font-weight="700" fill="#FFD166" text-anchor="middle">VIN (5V)</text>
+  <text x="795" y="266" font-size="10.5" font-weight="700" fill="#A9BBAE" text-anchor="middle">GND</text>
+
+  <!-- Wi-Fi Arrow: Server -> ESP32 -->
+  <line x1="570" y1="205" x2="640" y2="205" stroke="#059669" stroke-width="2.6" stroke-dasharray="6,4"/>
+  <polygon points="640,199 650,205 640,211" fill="#059669"/>
+  <text x="610" y="192" font-size="10.5" font-weight="700" fill="#047857" text-anchor="middle">Wi-Fi</text>
+  <text x="610" y="222" font-size="9.5" fill="#047857" text-anchor="middle">JSON / WS</text>
+
+  <!-- Power bus: PSU -> ESP32 DevKit -->
+  <polyline points="250,362 725,362 725,280" fill="none" stroke="#D97706" stroke-width="2.5"/>
+  <polyline points="250,388 795,388 795,280" fill="none" stroke="#2C3E50" stroke-width="2.5"/>
+  <text x="490" y="355" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="middle">+5V Regulated Rail</text>
+  <text x="490" y="404" font-size="10.5" font-weight="700" fill="#2C3E50" text-anchor="middle">Common GND</text>
+
+  <!-- Bluetooth Speaker -->
+  <rect x="650" y="330" width="215" height="82" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>
+  <text x="757" y="358" font-size="13.5" font-weight="700" fill="#312E81" text-anchor="middle">Bluetooth Speaker</text>
+  <text x="757" y="376" font-size="10.5" fill="#4338CA" text-anchor="middle">Classic BT A2DP Audio Output</text>
+  <text x="757" y="394" font-size="10" fill="#4F46E5" text-anchor="middle">"Eyes closed!" / "Distracted!"</text>
+
+  <!-- BT Arrow: ESP32 -> Speaker -->
+  <line x1="690" y1="280" x2="690" y2="320" stroke="#4F46E5" stroke-width="2.8" stroke-dasharray="5,3"/>
+  <polygon points="684,320 690,330 696,320" fill="#4F46E5"/>
+  <rect x="602" y="294" width="80" height="20" rx="4" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1"/>
+  <text x="642" y="308" font-size="9.5" font-weight="700" fill="#3730A3" text-anchor="middle">BT A2DP</text>
+
+  <!-- Alert JSON legend -->
+  <rect x="290" y="306" width="300" height="32" rx="6" fill="#F2F6F3" stroke="#C6D2CA" stroke-width="1"/>
+  <text x="440" y="326" font-size="10.2" font-family="monospace" fill="#193A3A" text-anchor="middle">{"state":"DROWSY" | "DISTRACTED" | "NORMAL"}</text>
+</svg>
