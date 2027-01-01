@@ -1,0 +1,11 @@
+{
+  "appId": "com.zeniths.ai",
+  "appName": "ZENITHS AI",
+  "webDir": "web/app",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

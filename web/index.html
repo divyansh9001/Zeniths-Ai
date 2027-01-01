@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZENITHS AI — Intelligent Awareness & Computer Vision Technology</title>
+  <meta name="description" content="ZENITHS AI is an advanced client-side computer vision system monitoring eye closure and head position in real time. Stay Aware. Stay Alert.">
+  <link rel="icon" type="image/svg+xml" href="app/assets/favicon.svg">
+  <meta name="theme-color" content="#193A3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="app/manifest.json">
+  <link rel="stylesheet" href="app/css/style.css">
+</head>
+<body>
+
+  <!-- Site Header & Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="brand-link" aria-label="ZENITHS AI Home">
+          <img src="app/assets/logo.svg" alt="ZENITHS AI" class="brand-logo-img">
+        </a>
+
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="#download" class="nav-link">Download</a></li>
+          <li><a href="technology.html" class="nav-link">Technology</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <a href="app/index.html" class="btn btn-primary btn-sm">Try Web Demo</a>
+          <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+      <ul class="mobile-nav-list">
+        <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+        <li><a href="#download" class="mobile-nav-link">Download</a></li>
+        <li><a href="technology.html" class="mobile-nav-link">Technology</a></li>
+        <li><a href="about.html" class="mobile-nav-link">About</a></li>
+        <li style="margin-top: 12px;">
+          <a href="app/index.html" class="btn btn-primary" style="width: 100%;">Try Web Demo</a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="section-hero">
+    <div class="container">
+      <div class="hero-wrap">
+        <div class="hero-tag">
+          <span class="badge badge-primary">
+            <span class="status-dot status-dot-active"></span> Intelligent Computer Vision
+          </span>
+        </div>
+
+        <h1 class="hero-title">
+          Stay Aware. <br><span class="editorial-italic">Stay Alert.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Next-generation vision technology delivering real-time eye tracking, head orientation analysis, and intelligent distraction alerts—processed entirely inside your browser.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#download" class="btn btn-primary btn-lg">
+            <span>Download App (Desktop &amp; APK)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </a>
+          <a href="app/index.html" class="btn btn-secondary btn-lg">Try Temporary Web Demo</a>
+        </div>
+
+        <div class="hero-meta-strip">
+          <div class="hero-meta-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>100% Client-Side Privacy</span>
+          </div>
+          <div class="hero-meta-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>Zero Server Latency</span>
+          </div>
+          <div class="hero-meta-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 14 14"></polyline>
+            </svg>
+            <span>Sub-Second Response</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Large Interactive Vision Stage -->
+      <div class="vision-showcase">
+        <div class="vision-showcase-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="status-dot status-dot-active"></span>
+            <span style="font-size: 0.88rem; font-weight: 600; color: var(--primary);">468-Point Mesh Topology Simulator</span>
+          </div>
+          <span class="badge">Model: MediaPipe FaceMesh</span>
+        </div>
+
+        <div class="vision-stage">
+          <div class="vision-canvas-wrap">
+            <canvas id="heroMeshCanvas" width="580" height="435"></canvas>
+            <div class="vision-overlay-hud">
+              <span class="hud-pill" id="simEarPill">EAR: 0.312 (OPEN)</span>
+              <span class="hud-pill" id="simYawPill">Yaw: 0.504 (CENTER)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Feature Grid Section -->
+  <section class="section" style="background-color: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="text-center" style="max-width: 640px; margin: 0 auto 56px;">
+        <span class="badge badge-primary" style="margin-bottom: 12px;">Core Capabilities</span>
+        <h2>Designed for Vigilance and Precision</h2>
+        <p class="text-muted" style="margin-top: 10px;">ZENITHS AI pairs high-frequency biometric landmark tracking with continuous temporal filters to detect genuine fatigue and cognitive distraction.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Feature 1 -->
+        <div class="card">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--secondary-subtle); display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 20px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <h3 class="card-title">Real-Time Eye Closure Tracking</h3>
+          <p class="card-desc">Calculates vertical-to-horizontal Eye Aspect Ratio (EAR) across 12 dedicated ocular landmarks. Distinguishes natural 200ms blinks from dangerous prolonged microsleep.</p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="card">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--secondary-subtle); display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 20px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 8 8 12 12 16"></polyline>
+              <polyline points="16 8 12 12 16 16"></polyline>
+            </svg>
+          </div>
+          <h3 class="card-title">Head Orientation Analysis</h3>
+          <p class="card-desc">Measures facial yaw geometry using triangular triangulation between nasal apex and bilateral cheek margins to identify sustained off-axis distraction.</p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="card">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--secondary-subtle); display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 20px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <h3 class="card-title">Zero-Latency Audio Alerts</h3>
+          <p class="card-desc">Harnesses browser Web Audio API oscillator synthesis for instant harmonic warnings when configured thresholds (default 3 seconds) are breached.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center" style="max-width: 600px; margin: 0 auto 56px;">
+        <span class="badge" style="margin-bottom: 12px;">Architecture</span>
+        <h2>How ZENITHS AI Operates</h2>
+        <p class="text-muted">A pure client-side pipeline executing at 30–60 frames per second on commodity hardware.</p>
+      </div>
+
+      <div class="diagram-card">
+        <div class="workflow-steps">
+          <div class="workflow-step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Local Frame Ingestion</h4>
+              <p>The system accesses your standard laptop or mobile camera via <code>navigator.mediaDevices.getUserMedia</code>. Frames are kept in RAM and never transmitted across the network.</p>
+            </div>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>MediaPipe FaceMesh Inference</h4>
+              <p>A WebAssembly-compiled neural pipeline tracks 468 discrete 3D facial landmarks with sub-millimeter relative precision.</p>
+            </div>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Geometric Vector Calculation</h4>
+              <p>Bilateral Eye Aspect Ratios (EAR) and horizontal facial orientation ratios are evaluated continuously against sensitivity thresholds.</p>
+            </div>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Temporal Duration & Alarm Dispatch</h4>
+              <p>Continuous timers verify if an abnormal state persists for the configured limit (e.g. 3.0s). If sustained, a multi-tone Web Audio chime triggers immediately.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technology Overview Strip -->
+  <section class="section-sm" style="background: var(--bg-subtle); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="grid-4 text-center">
+        <div>
+          <div style="font-size: 2.2rem; font-weight: 700; color: var(--primary);">468</div>
+          <div class="text-muted" style="font-size: 0.85rem; font-weight: 500;">Facial Landmarks Tracked</div>
+        </div>
+        <div>
+          <div style="font-size: 2.2rem; font-weight: 700; color: var(--primary);">0 ms</div>
+          <div class="text-muted" style="font-size: 0.85rem; font-weight: 500;">Server Latency</div>
+        </div>
+        <div>
+          <div style="font-size: 2.2rem; font-weight: 700; color: var(--primary);">100%</div>
+          <div class="text-muted" style="font-size: 0.85rem; font-weight: 500;">On-Device Execution</div>
+        </div>
+        <div>
+          <div style="font-size: 2.2rem; font-weight: 700; color: var(--primary);">3.0s</div>
+          <div class="text-muted" style="font-size: 0.85rem; font-weight: 500;">Default Alert Threshold</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download & Platforms Section -->
+  <section class="section" id="download">
+    <div class="container">
+      <div class="text-center" style="max-width: 640px; margin: 0 auto 48px;">
+        <span class="badge badge-primary" style="margin-bottom: 12px;">Get ZENITHS AI</span>
+        <h2>Native Desktop, Android APK &amp; Web Demo</h2>
+        <p class="text-muted">Run ZENITHS AI as a dedicated desktop app, install the Android APK, or test it right now in your browser.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge badge-primary" style="margin-bottom: 12px;">Desktop App</span>
+          <h3>Windows / macOS / Linux</h3>
+          <p class="text-muted" style="font-size: 0.92rem; margin-bottom: 20px;">
+            Standalone Electron desktop application with dedicated monitoring window, camera permissions, and offline execution.
+          </p>
+          <a href="https://github.com/divyansh9001/Zeniths-Ai/releases" target="_blank" rel="noopener" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">Download Desktop Release</a>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-align: center;">Or run locally: <code>npm run desktop</code></div>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-primary" style="margin-bottom: 12px;">Mobile App</span>
+          <h3>Android APK (Capacitor)</h3>
+          <p class="text-muted" style="font-size: 0.92rem; margin-bottom: 20px;">
+            Native Android wrapper with Wake Lock, haptic vibration alerts, FPS battery cap, and optional ESP32-CAM bridge.
+          </p>
+          <a href="https://github.com/divyansh9001/Zeniths-Ai/releases" target="_blank" rel="noopener" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">Download Android APK</a>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-align: center;">Build from source: <code>npm run cap:sync</code></div>
+        </div>
+
+        <div class="card">
+          <span class="badge" style="margin-bottom: 12px;">Instant Preview</span>
+          <h3>Temporary Web Demo</h3>
+          <p class="text-muted" style="font-size: 0.92rem; margin-bottom: 20px;">
+            Try the full FaceMesh vigilance engine directly in your browser without installing anything.
+          </p>
+          <a href="app/index.html" class="btn btn-secondary" style="width: 100%; margin-bottom: 8px;">Launch Temporary Demo</a>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-align: center;">100% client-side &bull; Zero uploads</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action Banner -->
+  <section class="section">
+    <div class="container">
+      <div class="card" style="background: var(--primary); color: white; text-align: center; padding: 64px 32px; border: none; box-shadow: var(--shadow-lg);">
+        <span class="badge" style="background: rgba(255,255,255,0.15); color: white; border: none; margin-bottom: 16px;">Ready to Monitor</span>
+        <h2 style="color: white; margin-bottom: 16px;">Experience ZENITHS AI in Action</h2>
+        <p style="color: var(--secondary-soft); max-width: 580px; margin: 0 auto 32px; font-size: 1.05rem;">
+          Try the temporary browser demo now or download the native Desktop &amp; Android APK application.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+          <a href="app/index.html" class="btn btn-secondary btn-lg" style="background: white; color: var(--primary); border: none;">
+            <span>Try Temporary Web Demo</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="#download" class="btn btn-subtle btn-lg" style="background: rgba(255,255,255,0.12); color: white;">
+            Download App
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-box">
+        <strong>Educational Research Prototype Notice:</strong> ZENITHS AI is an exploratory computer-vision and human-awareness demonstration project. It is not a certified automotive safety device or medical diagnostic system. Do not rely solely upon this software for critical safety applications.
+      </div>
+
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="app/assets/logo.svg" alt="ZENITHS AI" style="height: 34px;">
+          <p>Intelligent awareness and computer vision technology engineered for on-device privacy, instant responsiveness, and modern vigilance.</p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="app/index.html">Live Dashboard</a></li>
+            <li><a href="technology.html">Technology</a></li>
+            <li><a href="app/performance.html">Performance</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">System</h4>
+          <ul class="footer-links">
+            <li><a href="about.html">About & Vision</a></li>
+            <li><a href="app/settings.html">Settings</a></li>
+            <li><a href="technology.html#workflow">Workflow Architecture</a></li>
+            <li><a href="app/index.html">Webcam Monitor</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Privacy & Integrity</h4>
+          <ul class="footer-links">
+            <li><span style="color: var(--primary); font-weight: 500;">Zero Cloud Ingestion</span></li>
+            <li><span style="color: var(--text-muted);">Local WebAssembly</span></li>
+            <li><span style="color: var(--text-muted);">No Cookie Tracking</span></li>
+            <li><span style="color: var(--text-muted);">Client-Side Storage</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <div>&copy; 2026 ZENITHS AI Technologies. All rights reserved.</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+            Made by <strong style="color: var(--primary);">Divyansh Arora</strong> &bull; Class IX | D.A.V. Public School, East of Loni Road
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px;">
+          <a href="about.html" style="color: var(--text-muted); text-decoration: none;">Mission</a>
+          <a href="technology.html" style="color: var(--text-muted); text-decoration: none;">MediaPipe Mesh</a>
+          <a href="app/settings.html" style="color: var(--text-muted); text-decoration: none;">Preferences</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app/js/settings-storage.js"></script>
+  <script src="app/js/nav.js"></script>
+
+  <!-- Interactive Hero Mesh Simulation Animation -->
+  <script>
+    (function initHeroMesh() {
+      const canvas = document.getElementById('heroMeshCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const earPill = document.getElementById('simEarPill');
+      const yawPill = document.getElementById('simYawPill');
+
+      let time = 0;
+
+      // Base facial points for a simulated face mesh
+      const faceContour = [
+        [-0.6, -0.7], [-0.4, -0.85], [0, -0.9], [0.4, -0.85], [0.6, -0.7],
+        [0.75, -0.4], [0.8, -0.1], [0.75, 0.3], [0.55, 0.65], [0.3, 0.85],
+        [0, 0.95], [-0.3, 0.85], [-0.55, 0.65], [-0.75, 0.3], [-0.8, -0.1], [-0.75, -0.4]
+      ];
+
+      const leftEyeBase = [
+        [-0.45, -0.2], [-0.35, -0.26], [-0.22, -0.26], [-0.15, -0.2], [-0.22, -0.14], [-0.35, -0.14]
+      ];
+
+      const rightEyeBase = [
+        [0.15, -0.2], [0.22, -0.26], [0.35, -0.26], [0.45, -0.2], [0.35, -0.14], [0.22, -0.14]
+      ];
+
+      function render() {
+        time += 0.025;
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const scale = Math.min(w, h) * 0.42;
+
+        ctx.fillStyle = '#112424';
+        ctx.fillRect(0, 0, w, h);
+
+        // Grid background lines
+        ctx.strokeStyle = 'rgba(169, 187, 174, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 30) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 30) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Head yaw sway simulation
+        const yawOffset = Math.sin(time * 0.7) * 0.15;
+        const blinkCycle = Math.sin(time * 1.8);
+        const isBlinking = blinkCycle > 0.94;
+        const earFactor = isBlinking ? 0.05 : 0.95 + Math.sin(time * 3) * 0.08;
+
+        const currentEar = (0.28 * earFactor).toFixed(3);
+        const currentYaw = (0.50 + yawOffset * 0.4).toFixed(3);
+
+        if (earPill) {
+          earPill.textContent = isBlinking ? `EAR: ${currentEar} (BLINK)` : `EAR: ${currentEar} (OPEN)`;
+        }
+        if (yawPill) {
+          const yawLabel = yawOffset < -0.07 ? 'RIGHT' : yawOffset > 0.07 ? 'LEFT' : 'CENTER';
+          yawPill.textContent = `Yaw: ${currentYaw} (${yawLabel})`;
+        }
+
+        // Project coordinate with yaw
+        function project(pt) {
+          const px = pt[0] + yawOffset * (1 - Math.abs(pt[0]) * 0.5);
+          const py = pt[1];
+          return [cx + px * scale, cy + py * scale];
+        }
+
+        // Draw outer contour
+        ctx.strokeStyle = 'rgba(169, 187, 174, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        faceContour.forEach((pt, i) => {
+          const [x, y] = project(pt);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+
+        // Draw eyes
+        function drawEyeMesh(basePts) {
+          ctx.beginPath();
+          basePts.forEach((pt, i) => {
+            const modifiedPt = [pt[0], pt[1] * (isBlinking ? 0.15 : 1)];
+            const [x, y] = project(modifiedPt);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(169, 187, 174, 0.22)';
+          ctx.fill();
+          ctx.strokeStyle = '#A9BBAE';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Pupils
+          if (!isBlinking) {
+            const pupilPt = [(basePts[0][0] + basePts[3][0]) / 2 + yawOffset * 0.15, (basePts[0][1] + basePts[3][1]) / 2];
+            const [px, py] = project(pupilPt);
+            ctx.fillStyle = '#F7F8F5';
+            ctx.beginPath();
+            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        drawEyeMesh(leftEyeBase);
+        drawEyeMesh(rightEyeBase);
+
+        // Nose line
+        const noseTop = project([0, -0.15]);
+        const noseTip = project([0 + yawOffset * 0.4, 0.2]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(noseTop[0], noseTop[1]);
+        ctx.lineTo(noseTip[0], noseTip[1]);
+        ctx.stroke();
+
+        ctx.fillStyle = '#A9BBAE';
+        ctx.beginPath();
+        ctx.arc(noseTip[0], noseTip[1], 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crosshair reticle
+        ctx.strokeStyle = 'rgba(169, 187, 174, 0.25)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 40, cy); ctx.lineTo(cx + 40, cy);
+        ctx.moveTo(cx, cy - 40); ctx.lineTo(cx, cy + 40);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        requestAnimationFrame(render);
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "zeniths-ai",
+  "version": "2.0.0",
+  "description": "ZENITHS AI — Client-Side Computer Vision Vigilance Desktop, Android & Web App",
+  "main": "desktop/main.js",
+  "private": true,
+  "scripts": {
+    "dev": "python -m http.server 8000 --directory web",
+    "desktop": "electron .",
+    "desktop:build": "electron-builder",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "build": {
+    "appId": "com.zeniths.ai",
+    "productName": "ZENITHS AI",
+    "files": [
+      "desktop/**/*",
+      "web/app/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  }
+}

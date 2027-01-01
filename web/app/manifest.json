@@ -1,0 +1,20 @@
+{
+  "name": "ZENITHS AI — Intelligent Awareness",
+  "short_name": "ZENITHS AI",
+  "description": "100% client-side computer vision vigilance monitoring, eye closure detection, and head orientation analysis.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#193A3A",
+  "background_color": "#F7F8F5",
+  "categories": ["utilities", "productivity", "safety"],
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Dashboard — ZENITHS AI</title>
+  <meta name="description" content="ZENITHS AI Live Dashboard. Real-time webcam telemetry, eye aspect ratio analysis, head orientation tracking, and local alerting.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta name="theme-color" content="#193A3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- MediaPipe FaceMesh Dependency -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+</head>
+<body>
+
+  <!-- Site Header & Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="brand-link" aria-label="ZENITHS AI Home">
+          <img src="assets/logo.svg" alt="ZENITHS AI" class="brand-logo-img">
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Monitor</a></li>
+          <li><a href="performance.html" class="nav-link">Performance</a></li>
+          <li><a href="settings.html" class="nav-link">Settings</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <span class="badge" id="navSessionBadge">
+            <span class="status-dot status-dot-standby" id="navStatusDot"></span>
+            <span id="navStatusText">Standby</span>
+          </span>
+          <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+      <ul class="mobile-nav-list">
+        <li><a href="index.html" class="mobile-nav-link">Monitor</a></li>
+        <li><a href="performance.html" class="mobile-nav-link">Performance</a></li>
+        <li><a href="settings.html" class="mobile-nav-link">Settings</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Content -->
+  <main class="section-sm">
+    <div class="container">
+
+      <!-- Top Header & Status Strip -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+        <div>
+          <span class="badge badge-primary" style="margin-bottom: 8px;">Real-Time Telemetry</span>
+          <h1>ZENITHS AI Live Dashboard</h1>
+          <p class="text-muted" style="margin-bottom: 0;">Continuous biometric vigilance powered by client-side FaceMesh.</p>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <a href="settings.html" class="btn btn-secondary btn-sm" title="Configure Thresholds">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Threshold Settings</span>
+          </a>
+          <button class="btn btn-secondary btn-sm" id="testSoundBtn" title="Test Web Audio Bell">
+            <span>Test Sound</span> 🔔
+          </button>
+        </div>
+      </div>
+
+      <!-- System Notification Banner (Error / Permissions) -->
+      <div id="systemBanner" style="display: none; padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 20px; font-size: 0.9rem;">
+        <span id="systemBannerText">Notice</span>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-layout">
+
+        <!-- Left Column: Video Feed & Metrics -->
+        <div>
+          <!-- Camera Feed Card -->
+          <div class="feed-card">
+            <!-- Feed HUD Top -->
+            <div class="feed-hud-top">
+              <span class="hud-pill">
+                <span class="status-dot status-dot-standby" id="hudCameraDot"></span>
+                <span id="hudCameraText">Camera Standby</span>
+              </span>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span class="hud-pill" id="hudFpsPill">
+                  <span id="hudFpsText">-- FPS</span>
+                </span>
+                <span class="hud-pill" id="hudBridgePill" style="display: none;">
+                  <span id="hudBridgeText">ESP32: Off</span>
+                </span>
+                <span class="hud-pill" id="hudFacePill">
+                  <span class="status-dot status-dot-standby" id="hudFaceDot"></span>
+                  <span id="hudFaceText">No Face</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Video & Canvas Viewport -->
+            <div class="feed-container">
+              <div class="feed-placeholder" id="feedPlaceholder">
+                <svg class="feed-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <h3 style="color: #F7F8F5; margin-bottom: 8px;">Camera Inactive</h3>
+                <p style="font-size: 0.88rem; color: var(--secondary); max-width: 320px; margin: 0 auto;">
+                  Press "Start Monitoring" below to activate your webcam and engage the face detection pipeline.
+                </p>
+              </div>
+              <video id="webcamVideo" autoplay playsinline muted></video>
+              <canvas id="landmarkCanvas"></canvas>
+            </div>
+
+            <!-- Control Action Bar -->
+            <div class="feed-controls-bar">
+              <div class="controls-group">
+                <button class="btn btn-primary" id="startBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span>Start Monitoring</span>
+                </button>
+
+                <button class="btn btn-danger" id="stopBtn" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="6" y="6" width="12" height="12"></rect>
+                  </svg>
+                  <span>Stop Monitoring</span>
+                </button>
+              </div>
+
+              <div class="controls-group">
+                <button class="btn btn-secondary btn-sm" id="resetSessionBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  <span>Reset Session</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Alert Banner -->
+          <div class="alert-banner" id="alertBanner">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="status-dot status-dot-alert" style="width: 12px; height: 12px;"></span>
+              <div>
+                <strong style="font-size: 1rem; display: block;" id="alertBannerTitle">CRITICAL WARNING</strong>
+                <span style="font-size: 0.88rem;" id="alertBannerDetail">Condition threshold exceeded.</span>
+              </div>
+            </div>
+            <span class="badge badge-alert" id="alertTimerBadge">ALERT ACTIVE</span>
+          </div>
+
+          <!-- Detection Metrics Grid -->
+          <div class="metrics-grid">
+            <!-- Eye State Card -->
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Eye Status</span>
+                <span class="badge" id="eyeStatusBadge">STANDBY</span>
+              </div>
+              <div class="metric-value" id="eyeStatusValue">WAITING</div>
+              <div class="metric-sub" id="earSubValue">EAR: -- (Threshold: 0.200)</div>
+              <div class="timer-progress">
+                <div class="timer-bar" id="eyeTimerBar"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">
+                <span>Closure Duration:</span>
+                <span id="eyeElapsedLabel">0.0s / 3.0s</span>
+              </div>
+            </div>
+
+            <!-- Head Direction Card -->
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Head Direction</span>
+                <span class="badge" id="headStatusBadge">STANDBY</span>
+              </div>
+              <div class="metric-value" id="headStatusValue">WAITING</div>
+              <div class="metric-sub" id="headRatioSubValue">Yaw Ratio: -- (Center: 0.40–0.60)</div>
+              <div class="timer-progress">
+                <div class="timer-bar" id="headTimerBar"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">
+                <span>Turn Duration:</span>
+                <span id="headElapsedLabel">0.0s / 3.0s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Session Analytics & Activity Stream -->
+        <div>
+          <!-- Session Stats Card -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header-flex">
+              <h3 style="font-size: 1.1rem; margin-bottom: 0;">Session Telemetry</h3>
+              <span class="badge badge-primary" id="sessionStateBadge">Standby</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
+                <span class="text-muted" style="font-size: 0.86rem;">Monitoring Elapsed</span>
+                <span style="font-size: 1.4rem; font-weight: 700; color: var(--primary); font-family: monospace;" id="sessionTimeVal">00:00</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="text-muted" style="font-size: 0.86rem;">Total Alert Triggers</span>
+                <span class="badge badge-alert" id="totalAlertsVal">0</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="text-muted" style="font-size: 0.86rem;">Eye Closure Events</span>
+                <span style="font-weight: 600; font-size: 0.95rem; color: var(--primary);" id="eyeAlertsVal">0</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="text-muted" style="font-size: 0.86rem;">Head Distraction Events</span>
+                <span style="font-weight: 600; font-size: 0.95rem; color: var(--primary);" id="headAlertsVal">0</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="text-muted" style="font-size: 0.86rem;">Tracking Uptime</span>
+                <span style="font-weight: 600; font-size: 0.95rem; color: var(--primary);" id="trackingUptimeVal">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Event Log Card -->
+          <div class="card">
+            <div class="card-header-flex">
+              <h3 style="font-size: 1.1rem; margin-bottom: 0;">Detection Event Log</h3>
+              <button class="btn btn-subtle btn-sm" id="clearLogBtn" style="padding: 4px 10px; font-size: 0.78rem;">Clear</button>
+            </div>
+
+            <div class="log-stream" id="eventLogStream">
+              <div class="log-item">
+                <span class="log-time">--:--:--</span>
+                <span>System initialized. Awaiting camera activation.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Privacy Guarantee Card -->
+          <div class="card" style="margin-top: 24px; background: var(--bg-subtle); border-style: dashed;">
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-success); flex-shrink: 0; margin-top: 2px;">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                <strong style="color: var(--primary); display: block; margin-bottom: 2px;">100% Client-Side Privacy</strong>
+                All video frames and landmark tensors are computed strictly within your device's memory. No camera feed or biometric telemetry is ever uploaded to a remote server.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-box">
+        <strong>Educational Research Prototype Notice:</strong> ZENITHS AI is an exploratory computer-vision and human-awareness demonstration project. It is not a certified automotive safety device or medical diagnostic system. Do not rely solely upon this software for critical safety applications.
+      </div>
+
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="ZENITHS AI" style="height: 34px;">
+          <p>Intelligent awareness and computer vision technology engineered for on-device privacy, instant responsiveness, and modern vigilance.</p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Live Dashboard</a></li>
+            <li><a href="technology.html">Technology</a></li>
+            <li><a href="performance.html">Performance</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">System</h4>
+          <ul class="footer-links">
+            <li><a href="about.html">About & Vision</a></li>
+            <li><a href="settings.html">Settings</a></li>
+            <li><a href="technology.html#workflow">Workflow Architecture</a></li>
+            <li><a href="index.html">Webcam Monitor</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Privacy & Integrity</h4>
+          <ul class="footer-links">
+            <li><span style="color: var(--primary); font-weight: 500;">Zero Cloud Ingestion</span></li>
+            <li><span style="color: var(--text-muted);">Local WebAssembly</span></li>
+            <li><span style="color: var(--text-muted);">No Cookie Tracking</span></li>
+            <li><span style="color: var(--text-muted);">Client-Side Storage</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <div>&copy; 2026 ZENITHS AI Technologies. All rights reserved.</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+            Made by <strong style="color: var(--primary);">Divyansh Arora</strong> &bull; Class IX | D.A.V. Public School, East of Loni Road
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px;">
+          <a href="about.html" style="color: var(--text-muted); text-decoration: none;">Mission</a>
+          <a href="technology.html" style="color: var(--text-muted); text-decoration: none;">MediaPipe Mesh</a>
+          <a href="settings.html" style="color: var(--text-muted); text-decoration: none;">Preferences</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/settings-storage.js"></script>
+  <script src="js/esp32-bridge.js"></script>
+  <script src="js/detection-engine.js"></script>
+  <script src="js/nav.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // DOM Elements
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.getElementById('landmarkCanvas');
+      const feedPlaceholder = document.getElementById('feedPlaceholder');
+
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const testSoundBtn = document.getElementById('testSoundBtn');
+      const resetSessionBtn = document.getElementById('resetSessionBtn');
+      const clearLogBtn = document.getElementById('clearLogBtn');
+
+      const systemBanner = document.getElementById('systemBanner');
+      const systemBannerText = document.getElementById('systemBannerText');
+
+      const hudCameraDot = document.getElementById('hudCameraDot');
+      const hudCameraText = document.getElementById('hudCameraText');
+      const hudFpsText = document.getElementById('hudFpsText');
+      const hudBridgePill = document.getElementById('hudBridgePill');
+      const hudBridgeText = document.getElementById('hudBridgeText');
+      const hudFaceDot = document.getElementById('hudFaceDot');
+      const hudFaceText = document.getElementById('hudFaceText');
+
+      const navStatusDot = document.getElementById('navStatusDot');
+      const navStatusText = document.getElementById('navStatusText');
+
+      const eyeStatusBadge = document.getElementById('eyeStatusBadge');
+      const eyeStatusValue = document.getElementById('eyeStatusValue');
+      const earSubValue = document.getElementById('earSubValue');
+      const eyeTimerBar = document.getElementById('eyeTimerBar');
+      const eyeElapsedLabel = document.getElementById('eyeElapsedLabel');
+
+      const headStatusBadge = document.getElementById('headStatusBadge');
+      const headStatusValue = document.getElementById('headStatusValue');
+      const headRatioSubValue = document.getElementById('headRatioSubValue');
+      const headTimerBar = document.getElementById('headTimerBar');
+      const headElapsedLabel = document.getElementById('headElapsedLabel');
+
+      const alertBanner = document.getElementById('alertBanner');
+      const alertBannerTitle = document.getElementById('alertBannerTitle');
+      const alertBannerDetail = document.getElementById('alertBannerDetail');
+
+      const sessionStateBadge = document.getElementById('sessionStateBadge');
+      const sessionTimeVal = document.getElementById('sessionTimeVal');
+      const totalAlertsVal = document.getElementById('totalAlertsVal');
+      const eyeAlertsVal = document.getElementById('eyeAlertsVal');
+      const headAlertsVal = document.getElementById('headAlertsVal');
+      const trackingUptimeVal = document.getElementById('trackingUptimeVal');
+      const eventLogStream = document.getElementById('eventLogStream');
+
+      let engine = null;
+
+      function logEvent(text, isAlert = false) {
+        const timeStr = new Date().toLocaleTimeString();
+        const item = document.createElement('div');
+        item.className = 'log-item' + (isAlert ? ' alert-log' : '');
+        item.innerHTML = `<span class="log-time">${timeStr}</span><span>${text}</span>`;
+        eventLogStream.prepend(item);
+        while (eventLogStream.children.length > 40) {
+          eventLogStream.lastChild.remove();
+        }
+      }
+
+      function showBanner(message, type = 'error') {
+        systemBanner.style.display = 'block';
+        systemBannerText.textContent = message;
+        if (type === 'error') {
+          systemBanner.style.background = 'var(--accent-alert-bg)';
+          systemBanner.style.color = 'var(--accent-alert)';
+          systemBanner.style.border = '1px solid var(--accent-alert-border)';
+        } else {
+          systemBanner.style.background = 'var(--accent-success-bg)';
+          systemBanner.style.color = 'var(--accent-success)';
+          systemBanner.style.border = '1px solid rgba(42, 123, 84, 0.2)';
+        }
+      }
+
+      function hideBanner() {
+        systemBanner.style.display = 'none';
+      }
+
+      // Initialize Detection Engine
+      engine = new AlertAIDetectionEngine({
+        videoElement: video,
+        canvasElement: canvas,
+
+        onBridgeStatus: (bridgeStatus) => {
+          if (!hudBridgePill || !hudBridgeText) return;
+          if (bridgeStatus === 'Disabled') {
+            hudBridgePill.style.display = 'none';
+          } else {
+            hudBridgePill.style.display = 'inline-flex';
+            hudBridgeText.textContent = `ESP32: ${bridgeStatus}`;
+          }
+        },
+
+        onStatusUpdate: (status) => {
+          const settings = SettingsStorage.getSettings();
+          const targetDuration = Number.isFinite(Number(settings.alertDuration)) ? Number(settings.alertDuration) : 3;
+
+          if (hudFpsText) {
+            hudFpsText.textContent = status.actualFps ? `${status.actualFps} FPS` : '-- FPS';
+          }
+
+          // Camera status
+          if (status.cameraStatus === 'Connected') {
+            hudCameraDot.className = 'status-dot status-dot-active';
+            hudCameraText.textContent = status.sourceType === 'ESP32-CAM' ? 'ESP32-CAM Active' : 'Camera Active';
+            navStatusDot.className = 'status-dot status-dot-active';
+            navStatusText.textContent = 'Monitoring';
+            feedPlaceholder.style.display = 'none';
+          } else {
+            hudCameraDot.className = 'status-dot status-dot-standby';
+            hudCameraText.textContent = 'Camera Standby';
+            navStatusDot.className = 'status-dot status-dot-standby';
+            navStatusText.textContent = 'Standby';
+            feedPlaceholder.style.display = 'flex';
+          }
+
+          // Face Detection
+          if (status.faceDetected) {
+            hudFaceDot.className = 'status-dot status-dot-active';
+            hudFaceText.textContent = 'Face Detected';
+          } else {
+            hudFaceDot.className = 'status-dot status-dot-standby';
+            hudFaceText.textContent = 'No Face';
+          }
+
+          // Eye status
+          eyeStatusValue.textContent = status.eyeStatus;
+          if (status.eyeStatus === 'CLOSED') {
+            eyeStatusBadge.className = 'badge badge-alert';
+            eyeStatusBadge.textContent = 'CLOSED';
+            eyeStatusValue.style.color = 'var(--accent-alert)';
+          } else if (status.eyeStatus === 'OPEN') {
+            eyeStatusBadge.className = 'badge badge-success';
+            eyeStatusBadge.textContent = 'OPEN';
+            eyeStatusValue.style.color = 'var(--accent-success)';
+          } else {
+            eyeStatusBadge.className = 'badge';
+            eyeStatusBadge.textContent = 'STANDBY';
+            eyeStatusValue.style.color = 'var(--primary)';
+          }
+
+          earSubValue.textContent = status.earValue !== null 
+            ? `EAR: ${status.earValue.toFixed(3)} (Threshold: ${engine.eyeThreshold.toFixed(2)})`
+            : `EAR: -- (Threshold: ${engine.eyeThreshold.toFixed(2)})`;
+
+          // Eye timer
+          const eyeProgress = Math.min(100, (status.eyeElapsed / targetDuration) * 100);
+          eyeTimerBar.style.width = `${eyeProgress}%`;
+          eyeTimerBar.className = eyeProgress > 75 ? 'timer-bar warning' : 'timer-bar';
+          eyeElapsedLabel.textContent = `${status.eyeElapsed.toFixed(1)}s / ${targetDuration.toFixed(1)}s`;
+
+          // Head direction
+          headStatusValue.textContent = status.headDirection;
+          if (status.headDirection === 'LEFT' || status.headDirection === 'RIGHT') {
+            headStatusBadge.className = 'badge badge-alert';
+            headStatusBadge.textContent = status.headDirection;
+            headStatusValue.style.color = 'var(--accent-alert)';
+          } else if (status.headDirection === 'CENTER') {
+            headStatusBadge.className = 'badge badge-success';
+            headStatusBadge.textContent = 'CENTER';
+            headStatusValue.style.color = 'var(--accent-success)';
+          } else {
+            headStatusBadge.className = 'badge';
+            headStatusBadge.textContent = 'STANDBY';
+            headStatusValue.style.color = 'var(--primary)';
+          }
+
+          headRatioSubValue.textContent = status.headRatio !== null
+            ? `Yaw Ratio: ${status.headRatio.toFixed(3)} (Center: ${engine.leftThreshold.toFixed(2)}–${engine.rightThreshold.toFixed(2)})`
+            : `Yaw Ratio: -- (Center: ${engine.leftThreshold.toFixed(2)}–${engine.rightThreshold.toFixed(2)})`;
+
+          // Head timer
+          const headProgress = Math.min(100, (status.headElapsed / targetDuration) * 100);
+          headTimerBar.style.width = `${headProgress}%`;
+          headTimerBar.className = headProgress > 75 ? 'timer-bar warning' : 'timer-bar';
+          headElapsedLabel.textContent = `${status.headElapsed.toFixed(1)}s / ${targetDuration.toFixed(1)}s`;
+        },
+
+        onAlert: (alertEvent) => {
+          alertBanner.classList.add('active');
+          alertBannerTitle.textContent = `⚠ ${alertEvent.type.toUpperCase()} WARNING`;
+          alertBannerDetail.textContent = alertEvent.reason;
+          logEvent(`ALERT TRIGGERED: ${alertEvent.reason}`, true);
+        },
+
+        onAlertClear: () => {
+          alertBanner.classList.remove('active');
+        },
+
+        onError: (err) => {
+          showBanner(`Camera or Model Error: ${err.message}. Please check browser permissions and refresh.`, 'error');
+          logEvent(`ERROR: ${err.message}`, true);
+          startBtn.disabled = false;
+          stopBtn.disabled = true;
+          sessionStateBadge.className = 'badge badge-alert';
+          sessionStateBadge.textContent = 'Error';
+        },
+
+        onSessionTick: (metrics) => {
+          const mins = Math.floor(metrics.elapsedSeconds / 60).toString().padStart(2, '0');
+          const secs = (metrics.elapsedSeconds % 60).toString().padStart(2, '0');
+          sessionTimeVal.textContent = `${mins}:${secs}`;
+          totalAlertsVal.textContent = metrics.sessionAlertsCount;
+          eyeAlertsVal.textContent = metrics.eyeAlertsCount;
+          headAlertsVal.textContent = metrics.headAlertsCount;
+          trackingUptimeVal.textContent = `${metrics.trackingQuality}%`;
+        }
+      });
+
+      // Controls
+      startBtn.addEventListener('click', async () => {
+        try {
+          hideBanner();
+          startBtn.disabled = true;
+          startBtn.innerHTML = `<span>Starting...</span>`;
+          logEvent('Requesting camera feed and initializing MediaPipe FaceMesh...');
+          await engine.start();
+          startBtn.disabled = true;
+          stopBtn.disabled = false;
+          startBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Start Monitoring</span>
+          `;
+          sessionStateBadge.className = 'badge badge-success';
+          sessionStateBadge.textContent = 'Active';
+          logEvent('Monitoring engine online. Tracking active.');
+          showToast('ZENITHS AI monitoring engine online');
+        } catch (e) {
+          startBtn.disabled = false;
+          startBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Start Monitoring</span>
+          `;
+        }
+      });
+
+      stopBtn.addEventListener('click', () => {
+        engine.stop();
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        sessionStateBadge.className = 'badge';
+        sessionStateBadge.textContent = 'Standby';
+        logEvent('Monitoring stopped by operator. Session metrics saved.');
+        showToast('Monitoring stopped. Telemetry saved locally.');
+      });
+
+      testSoundBtn.addEventListener('click', () => {
+        engine.playTestSound();
+        logEvent('Manual audio test chime triggered.');
+        showToast('Loud alert alarm tested 🔔');
+      });
+
+      resetSessionBtn.addEventListener('click', () => {
+        engine.resetSession();
+        sessionTimeVal.textContent = '00:00';
+        totalAlertsVal.textContent = '0';
+        eyeAlertsVal.textContent = '0';
+        headAlertsVal.textContent = '0';
+        trackingUptimeVal.textContent = '0%';
+        logEvent('Current session metrics reset.');
+        showToast('Session telemetry reset');
+      });
+
+      clearLogBtn.addEventListener('click', () => {
+        eventLogStream.innerHTML = '';
+        logEvent('Log stream cleared.');
+      });
+    });
+  </script>
+</body>
+</html>
