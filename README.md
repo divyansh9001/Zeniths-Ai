@@ -1,69 +1,88 @@
 # ZENITHS AI — Intelligent Awareness & Computer Vision Technology
+
 > "Stay Aware. Stay Alert."
 
-**Created by**: Divyansh Arora (Class IX, D.A.V. Public School, East of Loni Road)
+**Created by:** Divyansh Arora (Class IX, D.A.V. Public School, East of Loni Road)
 
-ZENITHS AI is a premium client-side computer vision system designed for real-time vigilance monitoring, eye closure detection, and head orientation analysis.
-
----
-
-## 🌟 Brand Website Overview
-
-The project is an educational multi-page technology brand website with a luxury aesthetic (warm ivory `#F7F8F5`, deep forest green `#193A3A`, and sage `#A9BBAE`).
-
-### 📄 Pages Included:
-1. **Home (`index.html`)**: Brand positioning, tagline, interactive 468-point mesh topology simulator, feature cards, and 4-step architecture overview.
-2. **Live Dashboard (`dashboard.html`)**: Real-time webcam telemetry, 468-point MediaPipe FaceMesh detection, Eye Aspect Ratio (EAR) meter, Head Yaw Direction meter, temporal duration timers, continuous attention-grabbing loud alarm, and live session stats.
-3. **Technology (`technology.html`)**: Detailed mathematical analysis of MediaPipe FaceMesh landmarks, EAR formula, Yaw ratio trigonometry, duration debounce filters, and client-side Web Audio synthesis.
-4. **Performance (`performance.html`)**: Empirical analytics page tracking cumulative monitoring time, alert frequencies, session history logs, and interactive charts based on genuine locally recorded session data (with clean empty state when no sessions exist).
-5. **About (`about.html`)**: Founding vision, project mission, development journey from Python experiments to browser WebAssembly, prototype capabilities, limitations, creator credit card, and ethical disclaimer.
-6. **Settings (`settings.html`)**: Camera device selection, alert duration slider (1–10s, default 3s), detection toggles, sensitivity thresholds, Web Audio volume & tone controls with preview alarm, and local storage management.
+ZENITHS AI is a client-side computer vision system designed for real-time vigilance monitoring, eye closure detection, and head orientation analysis — running **100% on-device** with zero server uploads.
 
 ---
 
-## 🚀 Quick Start (Web Application)
+## Documentation
 
-1. Open `index.html` or `dashboard.html` in any modern web browser (Google Chrome, Microsoft Edge, Brave, Safari, Firefox).
-2. For optimal camera permissions and MediaPipe WebAssembly execution, serve over localhost (e.g. using VS Code Live Server, or Python `python -m http.server 8000`).
-3. Navigate to **Live Dashboard** and click **Start Monitoring**.
-4. Allow browser camera access when prompted.
-5. Telemetry and session metrics will log automatically to your private `localStorage`.
-
----
-
-## 🔊 Attention-Grabbing Audio Alarm Engine
-
-- **Dual-Harmonic Synthesis**: High-impact dual-tone alert (Sawtooth + Sine harmonics at 1046Hz / 880Hz / 720Hz).
-- **Continuous Alert Loop**: While an abnormal condition (eyes closed or head turned) persists beyond the configured threshold, the alarm pulses continuously.
-- **Instant Silence**: Immediately ceases sound the moment the user resumes nominal vigilance (eyes open, head centered) or stops the session.
-- **Autoplay Restriction Handling**: Unlocks the browser Web Audio context on the first user interaction.
+| Document | Contents |
+| :--- | :--- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline diagram, folder layout, EAR & Yaw math, debounce state machine, Web Audio synthesis |
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | `AlertAIDetectionEngine`, `SettingsStorage`, `localStorage` schemas, `main.py` reference |
+| [docs/SETUP_AND_USAGE.md](docs/SETUP_AND_USAGE.md) | Local server instructions, configuration guide, Python setup, troubleshooting |
+| [docs/CIRCUIT_WIRING.md](docs/CIRCUIT_WIRING.md) | Reference circuit wiring charts (SVG + ASCII + BOM/pinouts) for Arduino Uno/Nano, ESP32, and Raspberry Pi |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Repo layout rules, local smoke check, and PR workflow |
 
 ---
 
-## 🔬 Core Detection Principles
+## Pages Included
 
-- **Eye Closure Detection**: Calculates the Eye Aspect Ratio (EAR) across 12 ocular landmarks (`[33, 160, 158, 133, 153, 144]` and `[362, 385, 387, 263, 373, 380]`). Values below `0.20` indicate closure.
-- **Head Direction Tracking**: Measures horizontal facial yaw displacement:
-  $$\text{Ratio} = \frac{x_{\text{nose}} - x_{\text{leftCheek}}}{x_{\text{rightCheek}} - x_{\text{leftCheek}}}$$
-  Values $< 0.40$ correspond to right turns and $> 0.60$ to left turns (mirrored).
-- **Temporal Filter**: A 3.0-second continuous timer prevents false alarms from natural 200ms blinks.
+1. **Home (`index.html`)** — Brand positioning, tagline, interactive 468-point mesh simulator, feature overview.
+2. **Live Dashboard (`dashboard.html`)** — Real-time webcam telemetry, MediaPipe FaceMesh detection, EAR meter, Head Yaw meter, debounce timers, Web Audio alarm, live session metrics.
+3. **Technology (`technology.html`)** — Mathematical analysis of landmarks, EAR formula, Yaw trigonometry, temporal filter, and Web Audio synthesis.
+4. **Performance (`performance.html`)** — Session history logs, cumulative stats, and charts powered by local `localStorage` records.
+5. **About (`about.html`)** — Project mission, journey from Python prototype to browser WASM, prototype limitations, credits, and ethical disclaimer.
+6. **Settings (`settings.html`)** — Camera selection, alert duration (`1–10s`, default `3s`), toggles, thresholds, alarm volume/tone controls, and storage management.
 
 ---
 
-## 🐍 Legacy Python Research Prototype (Preserved)
+## Repository Structure
 
-The original machine-learning research experiment is preserved intact in `main.py`:
+```text
+zeniths-ai/
+├── assets/         # logo.svg, favicon.svg
+├── css/            # style.css
+├── docs/           # Full documentation & circuit wiring charts
+├── js/             # detection-engine.js, settings-storage.js, nav.js
+├── *.html          # 6 multi-page web app views
+├── main.py         # Legacy Python OpenCV + Random Forest prototype
+├── requirements.txt
+├── .gitignore
+└── LICENSE
+```
+
+---
+
+## Quick Start (Web Application)
+
+Serve over `localhost` so browser webcam permissions and WASM work reliably:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/dashboard.html`, click **Start Monitoring**, and grant camera permission.
+
+---
+
+## Core Detection Principles
+
+- **Eye Closure Detection (EAR):** Uses 12 ocular landmarks (`[33, 160, 158, 133, 153, 144]` and `[362, 385, 387, 263, 373, 380]`). Values below `0.20` indicate closure.
+- **Head Direction Tracking (Yaw):** Horizontal ratio `(nose.x - left.x) / (right.x - left.x)`. Values `< 0.40` = right turn, `> 0.60` = left turn (mirrored feed).
+- **Temporal Debounce:** Default `3.0s` continuous timer prevents false alarms from normal blinks.
+- **Dual-Harmonic Alarm:** Synthesized Sawtooth + Sine tones (`720 / 880 / 1046 Hz`) with instant silence on recovery.
+
+---
+
+## Legacy Python Research Prototype
+
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
-- Option 1: Train local Random Forest classifier.
-- Option 2: Run OpenCV detection loop.
+
+- Option `1`: Collect training samples and train local Random Forest classifier (`model/alert_ai_model.pkl`).
+- Option `2`: Run live OpenCV detection loop.
 
 ---
 
-## 🛡️ Privacy & Compliance Notice
+## Privacy & Compliance Notice
 
-ZENITHS AI runs **100% on-device**. No camera feed, biometric geometry, or personal data is ever transmitted to a remote server. 
+ZENITHS AI runs **100% on-device**. No camera feed, biometric geometry, or personal data is transmitted to any remote server.
 
-*Notice: ZENITHS AI is an educational computer-vision prototype and research demonstration. It is not a certified automotive safety appliance or medical diagnostic system.*
+*Disclaimer: ZENITHS AI is an educational computer-vision prototype and research demonstration. It is not a certified automotive safety appliance or medical diagnostic system.*
