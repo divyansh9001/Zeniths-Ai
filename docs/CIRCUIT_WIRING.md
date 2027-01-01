@@ -40,6 +40,10 @@ Connects to the host computer over USB Serial (`9600` or `115200` baud). Host se
 | `D2` | Push Button (Pin 1) | Internal `INPUT_PULLUP` | `GND` | Manual mute / reset |
 | `GND` | Common Ground Rail | — | All cathodes / `-` | Shared reference ground |
 
+### Schematic Diagram
+
+![Arduino Uno / Nano Wiring Chart](../assets/diagrams/arduino-uno-wiring.svg)
+
 ### Schematic (ASCII)
 
 ```text
@@ -89,6 +93,10 @@ Connects to the host computer over USB Serial (`9600` or `115200` baud). Host se
 | `GPIO 33` | Mute Button | `INPUT_PULLUP` | `GND` |
 | `VIN` (5V) | Motor / Buzzer `+` | Regulated 5V rail only | Common `GND` |
 
+### Schematic Diagram
+
+![ESP32 + Vibration Motor Driver Wiring Chart](../assets/diagrams/esp32-vibration-wiring.svg)
+
 ### Motor Driver Schematic (ASCII)
 
 ```text
@@ -126,6 +134,10 @@ For running the legacy Python OpenCV prototype (`main.py`) standalone on a Raspb
 | `5V` | Pin `2` / `4` | External Relay / Buzzer VCC | Only for 5V opto-isolated modules | Pin `6` (`GND`) |
 | `USB` | USB 3.0 Port | Webcam | — | Host power |
 
+### Schematic Diagram
+
+![Raspberry Pi GPIO Wiring Chart](../assets/diagrams/raspberry-pi-wiring.svg)
+
 ```mermaid
 flowchart TB
     CAM["USB / Pi Camera"] --> RPI["Raspberry Pi (main.py + OpenCV + MediaPipe)"]
@@ -145,3 +157,4 @@ flowchart TB
 3. **Inductive Loads:** Always place a flyback diode (`1N4007`) across motors, relays, or solenoids (cathode stripe toward `+V`).
 4. **Automotive Power:** Never power an Arduino/ESP32/Pi directly from a vehicle `12V` battery line (spikes can reach `14.8V+` or transients). Use a fused automotive `12V → 5V` DC-DC buck converter.
 5. **Educational Disclaimer:** ZENITHS AI is an educational research prototype, **not** a certified automotive safety device or medical system. Never wire this prototype into vehicle ignition, braking, or steering circuits.
+

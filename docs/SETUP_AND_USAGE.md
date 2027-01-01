@@ -73,3 +73,4 @@ python main.py
 | No alarm sound | Click **Start Monitoring** or **Test Alarm** once to unlock browser autoplay audio policy; verify volume is unmuted. |
 | False alerts from glasses or poor lighting | Increase ambient lighting facing your face, or adjust `eyeThreshold` slightly lower in `settings.html`. |
 | `main.py` says "Train the model first" | Run Option `1` first to generate `model/alert_ai_model.pkl`. |
+

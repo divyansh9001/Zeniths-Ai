@@ -137,3 +137,4 @@ No external `.mp3` or `.wav` files are required. `AlertAIDetectionEngine` synthe
 - No remote backend, analytics SDK, or video upload endpoint exists.
 - The only external network request in the web app is loading the MediaPipe FaceMesh WASM bundle from `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/`.
 - All settings, sessions, and events are persisted in browser `localStorage` only.
+

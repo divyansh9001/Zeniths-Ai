@@ -103,3 +103,4 @@ Command-line Random Forest + OpenCV/MediaPipe research script.
 | `train_model()` | Collects 30 samples per class (`NORMAL`, `EYES CLOSED`, `LOOK LEFT`, `LOOK RIGHT`), trains `RandomForestClassifier(n_estimators=100, random_state=42)`, saves to `model/alert_ai_model.pkl`. |
 | `run_detection()` | Loads `model/alert_ai_model.pkl` and classifies webcam frames in real time. |
 | `menu()` | Interactive CLI menu (`1. Train Model`, `2. Run Detection`, `3. Exit`). |
+
