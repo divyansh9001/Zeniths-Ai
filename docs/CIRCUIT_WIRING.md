@@ -1,160 +1,111 @@
 # ZENITHS AI — Hardware & Circuit Wiring Charts
 
-> **Important Scope Note:** The core ZENITHS AI software (`dashboard.html` / `js/detection-engine.js` and `main.py`) runs **100% in software** on a PC/laptop/phone using only a standard webcam and speakers. No external microcontroller is required to run the web app.
->
-> The wiring charts below are **reference hardware schematics** for extending ZENITHS AI into a physical alert unit (external buzzer, warning LEDs, vibration motor, or relay indicator) via USB Serial (Web Serial API / Python `pyserial`) or Raspberry Pi GPIO.
+This document describes the **ZENITHS AI hardware setup** using an **ESP32-CAM** for video capture, a **Detection Server** for computer-vision inference, and an **ESP32 DevKit** connected to a **Bluetooth Speaker** to speak out vigilance alerts (e.g., eyes closed / distracted).
+
+> **Important Note:** The web app (`dashboard.html`) also runs standalone in any browser with a laptop/phone webcam and speakers. The hardware wiring below is for the dedicated **ESP32-CAM + ESP32 Bluetooth Speaker** deployment.
 
 ---
 
-## 1. Software-Only Default Signal Path (No Extra Hardware)
+## 1. End-to-End Hardware Architecture
 
-```mermaid
-flowchart LR
-    CAM["USB / Built-in Webcam"] -->|Video Stream| HOST["PC / Laptop / Phone"]
-    HOST -->|MediaPipe FaceMesh + EAR/Yaw| ENGINE["ZENITHS AI Engine"]
-    ENGINE -->|Alert Trigger| SPK["Built-in / External Speakers (Web Audio)"]
-    ENGINE -->|Status & HUD| SCR["Display"]
-```
+![ESP32-CAM + Detection Server + ESP32 Bluetooth Speaker Architecture](../assets/diagrams/esp32-cam-bt-architecture.svg)
 
----
-
-## 2. Reference Circuit A — Arduino Uno / Nano Alert Module (5V Logic)
-
-Connects to the host computer over USB Serial (`9600` or `115200` baud). Host sends `'A'` (alert ON) / `'N'` (normal / alert OFF).
-
-### Bill of Materials (BOM)
-- 1× Arduino Uno or Nano (5V)
-- 1× 5V Active Piezo Buzzer
-- 1× Red LED (5 mm, Alert) + 1× 220 Ω resistor
-- 1× Green LED (5 mm, Normal) + 1× 220 Ω resistor
-- 1× Tactile Push Button (Mute / Acknowledge) — uses `INPUT_PULLUP`
-- Breadboard & jumper wires
-
-### Pinout & Wiring Table
-
-| Arduino Pin | Component | Series Part | Other End | Function |
-| :--- | :--- | :--- | :--- | :--- |
-| `D8` | Active Buzzer (`+`) | — | `GND` | Audible vigilance alarm |
-| `D9` | Red LED (Anode `+`) | 220 Ω resistor | `GND` | Visual alert indicator |
-| `D10` | Green LED (Anode `+`) | 220 Ω resistor | `GND` | Nominal vigilance indicator |
-| `D2` | Push Button (Pin 1) | Internal `INPUT_PULLUP` | `GND` | Manual mute / reset |
-| `GND` | Common Ground Rail | — | All cathodes / `-` | Shared reference ground |
-
-### Schematic Diagram
-
-![Arduino Uno / Nano Wiring Chart](../assets/diagrams/arduino-uno-wiring.svg)
-
-### Schematic (ASCII)
-
-```text
-  PC (USB Serial: 'A' = Alert, 'N' = Normal)
-            │
-            ▼
-   ┌──────────────────┐
-   │  ARDUINO UNO /   │
-   │      NANO        │
-   │                  │
-   │  D8  ────────────┼──────────► [ + Active Buzzer - ] ──────────┐
-   │                  │                                            │
-   │  D9  ────────────┼──[ 220Ω ]──► [ Red LED (▶|) ] ─────────────┤
-   │                  │                                            │
-   │  D10 ────────────┼──[ 220Ω ]──► [ Green LED (▶|) ] ───────────┤
-   │                  │                                            │
-   │  D2  ────────────┼──────────► [ o  Push Button  o ] ──────────┤
-   │                  │                (INPUT_PULLUP)              │
-   │  GND ────────────┴────────────────────────────────────────────┴── Common GND
-   └──────────────────┘
-```
+### Signal Flow
+1. **ESP32-CAM (AI-Thinker + OV2640)** captures JPEG/MJPEG video frames and streams them over Wi-Fi to the **Detection Server**.
+2. **Detection Server** (PC / laptop / cloud running Python + OpenCV + MediaPipe FaceMesh) calculates **EAR** (eye closure) and **Head Yaw** (distraction) with a temporal debounce timer (default `3 s`).
+3. When drowsiness or distraction is detected, the server sends a JSON alert over Wi-Fi (HTTP / WebSocket) to the **ESP32 DevKit**.
+4. **ESP32 DevKit (Classic Bluetooth A2DP Source)** streams spoken voice alerts (e.g., *"Eyes closed! Wake up!"*, *"Distracted! Stay alert!"*) wirelessly to the paired **Bluetooth Speaker**.
 
 ---
 
-## 3. Reference Circuit B — ESP32 Alert + Vibration Motor Module (3.3V Logic)
+## 2. Bill of Materials (BOM)
 
-> **Warning:** ESP32 GPIOs are **3.3V max** and source **~12 mA max**. Never drive a vibration motor, relay coil, or high-current buzzer directly from an ESP32 pin—always use an NPN transistor driver (e.g., `2N2222` / `S8050`) and a flyback diode (`1N4007` or `1N4148`).
+| Qty | Component | Notes |
+| :---: | :--- | :--- |
+| 1 | **ESP32-CAM (AI-Thinker)** with OV2640 camera | Captures & streams video frames over Wi-Fi |
+| 1 | **ESP32 DevKit V1** *(original ESP32, NOT S2/S3/C3)* | Required for **Classic Bluetooth A2DP** speaker audio |
+| 1 | **Bluetooth Speaker** | Standard Classic BT A2DP speaker |
+| 1 | **5V / 2A DC Regulated Power Supply** | Powers both boards safely without brownouts |
+| 1 | **470 µF – 1000 µF electrolytic capacitor** (≥ 10 V) | Across ESP32-CAM `5V` & `GND` to prevent brownout resets |
+| 1 | **FTDI USB-to-TTL Adapter** (3.3V/5V) | Needed only to flash firmware onto ESP32-CAM |
+| 1 | **Fused 12V → 5V DC-DC Buck Converter** | *Only* if powering from a vehicle 12V outlet |
+| — | Jumper wires & breadboard / perfboard | Common `GND` across power supply and both boards |
 
-### Bill of Materials (BOM)
-- 1× ESP32 DevKit V1
-- 1× 3.3V–5V Active Buzzer
-- 1× Small DC Vibration Motor (coin/cylindrical)
-- 1× `2N2222` (or `S8050`) NPN Transistor
-- 1× `1N4007` Flyback Diode
-- 1× `1 kΩ` Base Resistor + 2× `220 Ω` LED Resistors
-- 1× Red LED + 1× Green LED
-- 1× External 5V supply (recommended if using relay/motor)
+> **Hardware Compatibility Warning:** **ESP32-S2, ESP32-S3, and ESP32-C3 do NOT support Classic Bluetooth A2DP.** You must use an **original ESP32** (e.g., `ESP32-WROOM-32` DevKit) to stream audio to a Bluetooth speaker.
 
-### Pinout & Wiring Table
+---
 
-| ESP32 Pin | Component | Driver / Protection | Return / Supply |
+## 3. Runtime Power Wiring Chart (Both Boards)
+
+No data wires are required between the ESP32-CAM, Server, and ESP32 DevKit during normal operation — communication runs over Wi-Fi, and audio goes over Bluetooth A2DP. Only clean **5V power and common GND** are wired.
+
+| Power Supply Rail | ESP32-CAM Pin | ESP32 DevKit Pin | Protection / Notes |
 | :--- | :--- | :--- | :--- |
-| `GPIO 25` | Active Buzzer (`+`) | `2N2222` NPN + `1 kΩ` base resistor (if > 10 mA) | `GND` |
-| `GPIO 26` | Red LED (Anode) | `220 Ω` resistor | `GND` |
-| `GPIO 27` | Green LED (Anode) | `220 Ω` resistor | `GND` |
-| `GPIO 32` | Vibration Motor | `1 kΩ` → `2N2222` Base; `1N4007` across motor | `5V` (`VIN`) / `GND` |
-| `GPIO 33` | Mute Button | `INPUT_PULLUP` | `GND` |
-| `VIN` (5V) | Motor / Buzzer `+` | Regulated 5V rail only | Common `GND` |
-
-### Schematic Diagram
-
-![ESP32 + Vibration Motor Driver Wiring Chart](../assets/diagrams/esp32-vibration-wiring.svg)
-
-### Motor Driver Schematic (ASCII)
-
-```text
-                      +5V (VIN / Regulated)
-                       │
-              ┌────────┴────────┐
-              │                 │
-         [Motor +]         [Diode Cathode ─►|]
-         (Vib Motor)       (1N4007 Flyback)
-         [Motor -]         [Diode Anode]
-              │                 │
-              └────────┬────────┘
-                       │
-                 Collector (C)
-  ESP32 GPIO 32 ──[ 1kΩ ]──► Base (B)  2N2222 NPN
-                 Emitter (E)
-                       │
-                      GND  (Common Ground with ESP32 GND)
-```
+| **`+5V` (2A max)** | `5V` | `VIN` (5V) | Add `470 µF` cap across ESP32-CAM `5V` ↔ `GND` |
+| **`GND`** | `GND` | `GND` | Tie all grounds together (common ground) |
 
 ---
 
-## 4. Reference Circuit C — Raspberry Pi GPIO (Direct with `main.py`)
+## 4. ESP32-CAM Flashing Wiring Chart (FTDI USB-to-TTL)
 
-For running the legacy Python OpenCV prototype (`main.py`) standalone on a Raspberry Pi 4 / 5 with a USB webcam or Pi Camera Module.
+The AI-Thinker ESP32-CAM does not include a built-in USB-to-serial chip. Wire it temporarily as shown below when uploading firmware:
 
-### Pinout & Wiring Table (BCM Numbering)
+![ESP32-CAM Flashing & Power Wiring Chart](../assets/diagrams/esp32-cam-wiring.svg)
 
-| BCM Pin | Physical Header Pin | Component | Series / Driver | Return |
-| :--- | :--- | :--- | :--- | :--- |
-| `GPIO 17` | Pin `11` | Active Buzzer (3.3V) | NPN transistor driver recommended | Pin `9` (`GND`) |
-| `GPIO 27` | Pin `13` | Red LED (Alert) | `330 Ω` resistor | Pin `14` (`GND`) |
-| `GPIO 22` | Pin `15` | Green LED (Normal) | `330 Ω` resistor | Pin `20` (`GND`) |
-| `GPIO 23` | Pin `16` | Acknowledge Button | Internal pull-up (`PUD_UP`) | Pin `14` (`GND`) |
-| `5V` | Pin `2` / `4` | External Relay / Buzzer VCC | Only for 5V opto-isolated modules | Pin `6` (`GND`) |
-| `USB` | USB 3.0 Port | Webcam | — | Host power |
+| FTDI Pin | ESP32-CAM Pin | Notes |
+| :--- | :--- | :--- |
+| `VCC` (`5V`) | `5V` | Recommended over 3.3V for stable flashing |
+| `GND` | `GND` | Common ground |
+| `TX` | `U0R` (RX) | Crossed serial line |
+| `RX` | `U0T` (TX) | Crossed serial line |
+| — | `GPIO 0` ↔ `GND` | **Flash jumper:** connect to upload, **remove to run** |
 
-### Schematic Diagram
+> **After flashing:** Disconnect the `GPIO 0 → GND` jumper, press the **RST** button on the ESP32-CAM, and switch to your dedicated `5V / 2A` power rail.
 
-![Raspberry Pi GPIO Wiring Chart](../assets/diagrams/raspberry-pi-wiring.svg)
+---
+
+## 5. Server ↔ ESP32 Communication Protocol (Reference)
 
 ```mermaid
-flowchart TB
-    CAM["USB / Pi Camera"] --> RPI["Raspberry Pi (main.py + OpenCV + MediaPipe)"]
-    RPI -->|"GPIO 17 (Pin 11)"| DRV["NPN Driver"]
-    DRV --> BUZ["Active Buzzer"]
-    RPI -->|"GPIO 27 (Pin 13) + 330Ω"| RLED["Red Alert LED"]
-    RPI -->|"GPIO 22 (Pin 15) + 330Ω"| GLED["Green Normal LED"]
-    BTN["Mute Button"] -->|"GPIO 23 (Pin 16)"| RPI
+sequenceDiagram
+    participant CAM as ESP32-CAM
+    participant SRV as Detection Server
+    participant ESP as ESP32 (BT A2DP)
+    participant SPK as Bluetooth Speaker
+
+    CAM->>SRV: Wi-Fi HTTP/MJPEG Video Stream
+    SRV->>SRV: MediaPipe FaceMesh → EAR & Yaw + 3s Debounce
+    alt Eyes closed / Distracted
+        SRV->>ESP: {"state":"DROWSY" | "DISTRACTED", "duration":3.2}
+        ESP->>SPK: Bluetooth A2DP Voice Alert
+    else Normal
+        SRV->>ESP: {"state":"NORMAL"}
+        ESP->>SPK: Stop / Silence Alert
+    end
 ```
+
+Example JSON payload sent from the server to the ESP32 audio node:
+
+```json
+{
+  "state": "DROWSY",
+  "reason": "EYES_CLOSED",
+  "duration": 3.2,
+  "message": "Wake up! Eyes closed detected."
+}
+```
+
+| `state` Value | Trigger Condition | Spoken Output on BT Speaker |
+| :--- | :--- | :--- |
+| `"NORMAL"` | Eyes open & head centered | Silence / stop current alert |
+| `"DROWSY"` | `EAR < 0.20` for ≥ `alertDuration` (default `3 s`) | *"Wake up! Eyes closed."* |
+| `"DISTRACTED"` | Head yaw outside `0.40 – 0.60` for ≥ `alertDuration` | *"Stay alert! Look ahead."* |
 
 ---
 
-## 5. Electrical Safety & Automotive Power Notes
+## 6. Electrical Safety & Automotive Power Notes
 
-1. **Common Ground:** Always tie microcontroller `GND` and external power supply `GND` together.
-2. **Current Limiting:** Never connect LEDs directly to GPIO pins without a `220 Ω – 330 Ω` series resistor.
-3. **Inductive Loads:** Always place a flyback diode (`1N4007`) across motors, relays, or solenoids (cathode stripe toward `+V`).
-4. **Automotive Power:** Never power an Arduino/ESP32/Pi directly from a vehicle `12V` battery line (spikes can reach `14.8V+` or transients). Use a fused automotive `12V → 5V` DC-DC buck converter.
-5. **Educational Disclaimer:** ZENITHS AI is an educational research prototype, **not** a certified automotive safety device or medical system. Never wire this prototype into vehicle ignition, braking, or steering circuits.
-
+1. **Prevent Brownouts:** ESP32-CAM draws sharp current spikes during Wi-Fi streaming. Always use a **5V / 2A** supply plus a `470 µF – 1000 µF` capacitor across `5V` and `GND`.
+2. **Logic Levels:** ESP32 and ESP32-CAM GPIOs are **3.3V logic** (not 5V tolerant). Do not connect 5V logic signals directly to `U0R` or other GPIO pins.
+3. **Vehicle Power:** Never wire a car `12V` battery directly to `5V`/`VIN`. Use a **fused automotive `12V → 5V` DC-DC buck converter**.
+4. **Prototype Disclaimer:** ZENITHS AI is an educational research prototype, **not** a certified automotive safety device or medical system. Do not connect it to vehicle ignition, braking, or steering circuits.
