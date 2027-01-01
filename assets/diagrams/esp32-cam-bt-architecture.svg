@@ -80,3 +80,4 @@
   <rect x="290" y="306" width="300" height="32" rx="6" fill="#F2F6F3" stroke="#C6D2CA" stroke-width="1"/>
   <text x="440" y="326" font-size="10.2" font-family="monospace" fill="#193A3A" text-anchor="middle">{"state":"DROWSY" | "DISTRACTED" | "NORMAL"}</text>
 </svg>
+
