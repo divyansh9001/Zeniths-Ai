@@ -20,15 +20,6 @@
     dlg.showModal();
   }
 
-  // Welcome Launch Screen
-  const welcomeScreen = $('welcomeScreen');
-  const enterAppBtn = $('enterAppBtn');
-  if (welcomeScreen && enterAppBtn) {
-    enterAppBtn.addEventListener('click', () => {
-      welcomeScreen.classList.add('is-hidden');
-    });
-  }
-
   // Top-right Animated Sun / Moon Theme Toggle (OLED black + cream)
   const themeFab = $('themeFab');
   function applyTheme(isDark) {
@@ -44,10 +35,11 @@
     applyTheme(isDark);
   });
 
-  // Sliding Tab Bar
+  // Sliding Tab Bar (4 tabs: Home, Monitor, Stats, Settings)
   const indicator = $('tabIndicator');
   const tabBtns = document.querySelectorAll('.tab-btn');
   const views = {
+    home: $('view-home'),
     monitor: $('view-monitor'),
     stats: $('view-stats'),
     settings: $('view-settings')
@@ -66,6 +58,63 @@
     if (name === 'stats') renderStats();
   }
   tabBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab, Number(btn.dataset.idx))));
+
+  // Home Roadside Assist Cards + Offline AI Helper + GPS
+  let lastCoords = null;
+  let activeMapQuery = '';
+  const assistDialog = $('assistDialog');
+
+  function openAssistGuide(data) {
+    $('assistDlgTitle').textContent = data.title;
+    $('assistDlgSteps').innerHTML = data.steps.map((s) => `<li>${s}</li>`).join('');
+    activeMapQuery = data.mapQuery || 'service center near me';
+    assistDialog.showModal();
+  }
+
+  $('assistCloseBtn').addEventListener('click', () => assistDialog.close());
+  $('assistMapBtn').addEventListener('click', () => {
+    window.openMapSearch(activeMapQuery, lastCoords);
+  });
+
+  document.querySelectorAll('.assist-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const info = window.ROADSIDE_DATA[btn.dataset.issue];
+      if (info) openAssistGuide(info);
+    });
+  });
+
+  $('offlineAiForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('offlineAiInput');
+    const q = input.value.trim();
+    if (!q) return;
+    openAssistGuide(window.matchOfflineIntent(q));
+    input.value = '';
+  });
+
+  $('gpsBtn').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      toast('GPS unavailable');
+      return;
+    }
+    $('gpsText').textContent = 'Locating…';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        lastCoords = { lat: pos.coords.latitude.toFixed(5), lng: pos.coords.longitude.toFixed(5) };
+        const txt = `${lastCoords.lat}, ${lastCoords.lng}`;
+        $('gpsText').textContent = `GPS: ${txt}`;
+        navigator.clipboard?.writeText(txt).then(() => toast('GPS copied')).catch(() => toast('GPS ready'));
+      },
+      () => {
+        $('gpsText').textContent = 'GPS permission denied';
+        toast('Allow location');
+      },
+      { enableHighAccuracy: true, timeout: 6000 }
+    );
+  });
+
+  $('quickMonitorBtn').addEventListener('click', () => switchTab('monitor', 1));
 
   const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 

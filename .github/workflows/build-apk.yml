@@ -72,16 +72,18 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.6' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.6' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.7' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.7' }}
           body: |
             ## Major Changes
-            - Added frosted-glass Welcome & Usage launch screen (`ZENITHS`, 3-step guide, Open Monitor CTA) before Monitor opens
-            - Fixed mobile hold-and-slide volume gesture (`touch-action: none`, window-level tracking so it slides anywhere until released)
-            - Soft frosted liquid-glass background on top-right animated Sun/Moon theme toggle
+            - Replaced welcome tutorial overlay with a working **Home / Roadside Assist** tab (2×2 grid: Flat Tire, Out of Fuel, Jumpstart, Towing)
+            - Built-in **100% Offline AI Helper** (`mobile/js/offline-assist.js`) — answers tire, fuel, battery, tow, overheat, drowsy & SOS queries with zero internet
+            - Live GPS locator + copy-to-clipboard + Google Maps search + one-tap `112` / `1033` emergency dials
+            - Upgraded floating frosted tab bar to 4 tabs (`Home`, `Monitor`, `Stats`, `Settings`)
 
             ## Minor Changes
-            - Smoother launch dismissal, fade/scale transitions, and volume HUD pop animations
+            - Opens straight into the working Home tab on launch
+            - Native `<dialog>` guide sheets with one-tap **Open Maps** action
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe
