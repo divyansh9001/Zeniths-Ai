@@ -12,6 +12,32 @@
 </head>
 <body>
   <div class="app">
+    <!-- Top-right Animated Sun / Moon Theme Toggle -->
+    <button class="theme-fab" id="themeFab" aria-label="Toggle dark mode" title="Toggle theme">
+      <span class="sky-layer sky-sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"></circle>
+          <g class="sun-rays">
+            <line x1="12" y1="2.5" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="21.5"></line>
+            <line x1="2.5" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="21.5" y2="12"></line>
+            <line x1="5.3" y1="5.3" x2="7.1" y2="7.1"></line>
+            <line x1="16.9" y1="16.9" x2="18.7" y2="18.7"></line>
+            <line x1="18.7" y1="5.3" x2="16.9" y2="7.1"></line>
+            <line x1="7.1" y1="16.9" x2="5.3" y2="18.7"></line>
+          </g>
+        </svg>
+      </span>
+      <span class="sky-layer sky-moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path class="moon-body" d="M16.5 14.5A6.5 6.5 0 0 1 9.5 6a6.5 6.5 0 1 0 7 8.5Z" fill="currentColor"></path>
+          <path class="moon-cloud c1" d="M6 18.5h6a2 2 0 0 0 0-4 2.5 2.5 0 0 0-4.7-.9A1.8 1.8 0 0 0 6 18.5Z" fill="currentColor" opacity="0.55"></path>
+          <circle class="moon-star" cx="18.5" cy="7" r="1" fill="currentColor"></circle>
+        </svg>
+      </span>
+    </button>
+
     <main class="views">
       <!-- TAB 1: MONITOR -->
       <section class="view view-monitor active" id="view-monitor" aria-label="Monitor">
@@ -21,7 +47,7 @@
               <span class="dot" id="statusDot"></span>
               <span id="statusText">Standby</span>
             </span>
-            <span class="glass-pill" id="fpsPill">-- FPS</span>
+            <span class="glass-pill" id="fpsPill" style="margin-right: 48px;">-- FPS</span>
           </div>
 
           <div class="vf-empty" id="vfEmpty">
@@ -31,8 +57,8 @@
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </div>
-            <div class="vf-empty-title">ZENITHS AI</div>
-            <div class="vf-empty-sub">Tap Start to begin on-device FaceMesh monitoring</div>
+            <div class="vf-empty-title">ZENITHS</div>
+            <div class="vf-empty-sub">Tap Start to monitor</div>
           </div>
 
           <video id="webcamVideo" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
@@ -45,8 +71,8 @@
                 <span class="vf-stat-k">EAR</span>
                 <span class="vf-stat-v" id="earVal">--</span>
               </div>
-              <div class="vf-stat" style="flex:1; padding: 0 10px;">
-                <span class="vf-stat-k" style="margin-bottom:5px;" id="timerLabel">Timer 0.0s</span>
+              <div class="vf-stat" style="flex:1; padding: 0 12px;">
+                <span class="vf-stat-k" style="margin-bottom:5px;" id="timerLabel">0.0s</span>
                 <div class="vf-bar-wrap"><div class="vf-bar" id="timerBar"></div></div>
               </div>
               <div class="vf-stat" style="text-align:right;">
@@ -67,120 +93,121 @@
             <span id="runLabel">Start</span>
           </button>
 
-          <button class="ctrl-icon active" id="muteBtn" aria-label="Toggle Audio">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-          </button>
+          <div class="vol-wrap">
+            <div class="vol-hud" id="volHud" aria-live="polite">
+              <div class="vol-hud-bar"><div class="vol-hud-fill" id="volHudFill"></div></div>
+              <span class="vol-hud-num" id="volHudNum">85%</span>
+            </div>
+            <button class="ctrl-icon active" id="muteBtn" aria-label="Tap to mute, hold and slide to adjust volume" title="Tap to mute · Hold & slide for volume">
+              <svg id="volIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></svg>
+            </button>
+          </div>
         </div>
       </section>
 
       <!-- TAB 2: STATS -->
       <section class="view" id="view-stats" aria-label="Stats">
-        <div class="page-head">
-          <h1 class="page-title">Stats</h1>
-          <button class="text-btn" id="clearStatsBtn">Clear</button>
-        </div>
+        <div class="view-inner">
+          <div class="page-head">
+            <h1 class="page-title">Stats</h1>
+            <button class="text-btn" id="clearStatsBtn">Clear</button>
+          </div>
 
-        <div class="kpi-grid">
-          <div class="glass-card"><div class="kpi-label">Total Time</div><div class="kpi-val" id="kpiTime">00:00</div></div>
-          <div class="glass-card"><div class="kpi-label">Alerts</div><div class="kpi-val" id="kpiAlerts">0</div></div>
-          <div class="glass-card"><div class="kpi-label">Eye Events</div><div class="kpi-val" id="kpiEye">0</div></div>
-          <div class="glass-card"><div class="kpi-label">Head Events</div><div class="kpi-val" id="kpiHead">0</div></div>
-        </div>
+          <div class="kpi-grid">
+            <div class="glass-card"><div class="kpi-label">Time</div><div class="kpi-val" id="kpiTime">00:00</div></div>
+            <div class="glass-card"><div class="kpi-label">Alerts</div><div class="kpi-val" id="kpiAlerts">0</div></div>
+            <div class="glass-card"><div class="kpi-label">Eyes</div><div class="kpi-val" id="kpiEye">0</div></div>
+            <div class="glass-card"><div class="kpi-label">Head</div><div class="kpi-val" id="kpiHead">0</div></div>
+          </div>
 
-        <div class="section-label">Recent Sessions</div>
-        <div class="group" id="sessionsList">
-          <div class="row"><span class="row-sub">No sessions recorded yet</span></div>
+          <div class="section-label">Recent Sessions</div>
+          <div class="group" id="sessionsList">
+            <div class="row"><span class="row-sub">No sessions yet</span></div>
+          </div>
         </div>
       </section>
 
       <!-- TAB 3: SETTINGS -->
       <section class="view" id="view-settings" aria-label="Settings">
-        <div class="page-head">
-          <h1 class="page-title">Settings</h1>
-          <button class="text-btn" id="resetSettingsBtn" style="color:var(--primary);">Reset</button>
-        </div>
-
-        <div class="section-label">Appearance</div>
-        <div class="group">
-          <div class="row">
-            <div><div class="row-title">Dark Mode</div><div class="row-sub">Deep pine-obsidian night palette</div></div>
-            <label class="ios-switch"><input type="checkbox" id="darkSwitch"><span class="ios-track"></span></label>
+        <div class="view-inner">
+          <div class="page-head">
+            <h1 class="page-title">Settings</h1>
+            <button class="text-btn reset-btn" id="resetSettingsBtn">Reset</button>
           </div>
-        </div>
 
-        <div class="section-label">Detection</div>
-        <div class="group">
-          <div class="row">
-            <div><div class="row-title">Dashboard Mount Mode</div><div class="row-sub">Wider gaze zone for steering-wheel glances</div></div>
-            <label class="ios-switch"><input type="checkbox" id="dashSwitch" checked><span class="ios-track"></span></label>
-          </div>
-          <div class="row row-stack">
-            <div style="display:flex;justify-content:space-between;width:100%;">
-              <span class="row-title">Alert Delay</span>
-              <span class="row-val" id="delayVal">3.0s</span>
+          <div class="section-label">Detection</div>
+          <div class="group">
+            <div class="row">
+              <div><div class="row-title">Dashboard mode</div><div class="row-sub">Wider angle for wheel glances</div></div>
+              <label class="ios-switch"><input type="checkbox" id="dashSwitch" checked><span class="ios-track"></span></label>
             </div>
-            <input type="range" id="delaySlider" min="1" max="10" step="0.5" value="3">
-          </div>
-          <div class="row">
-            <div><div class="row-title">Eye Closure</div><div class="row-sub">EAR tracking</div></div>
-            <label class="ios-switch"><input type="checkbox" id="eyeSwitch" checked><span class="ios-track"></span></label>
-          </div>
-          <div class="row">
-            <div><div class="row-title">Head Turn</div><div class="row-sub">Horizontal yaw tracking</div></div>
-            <label class="ios-switch"><input type="checkbox" id="headSwitch" checked><span class="ios-track"></span></label>
-          </div>
-        </div>
-
-        <div class="section-label">Alerts &amp; Performance</div>
-        <div class="group">
-          <div class="row">
-            <div><div class="row-title">Alarm Sound</div><div class="row-sub">Dual-tone Web Audio</div></div>
-            <label class="ios-switch"><input type="checkbox" id="soundSwitch" checked><span class="ios-track"></span></label>
-          </div>
-          <div class="row row-stack">
-            <div style="display:flex;justify-content:space-between;width:100%;">
-              <span class="row-title">Volume</span>
-              <span class="row-val" id="volVal">85%</span>
+            <div class="row row-stack">
+              <div class="row-split">
+                <span class="row-title">Alert delay</span>
+                <span class="row-val" id="delayVal">3.0s</span>
+              </div>
+              <input type="range" id="delaySlider" min="1" max="10" step="0.5" value="3">
             </div>
-            <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.85">
+            <div class="row">
+              <div><div class="row-title">Eye closure</div><div class="row-sub">EAR tracking</div></div>
+              <label class="ios-switch"><input type="checkbox" id="eyeSwitch" checked><span class="ios-track"></span></label>
+            </div>
+            <div class="row">
+              <div><div class="row-title">Head turn</div><div class="row-sub">Yaw &amp; away tracking</div></div>
+              <label class="ios-switch"><input type="checkbox" id="headSwitch" checked><span class="ios-track"></span></label>
+            </div>
           </div>
-          <div class="row">
-            <div><div class="row-title">Vibration</div><div class="row-sub">Haptic pulse on alert</div></div>
-            <label class="ios-switch"><input type="checkbox" id="vibSwitch" checked><span class="ios-track"></span></label>
-          </div>
-          <div class="row">
-            <div><div class="row-title">Keep Screen Awake</div><div class="row-sub">Wake Lock during monitoring</div></div>
-            <label class="ios-switch"><input type="checkbox" id="wakeSwitch" checked><span class="ios-track"></span></label>
-          </div>
-          <div class="row row-stack">
-            <span class="row-title">Frame Rate Cap</span>
-            <select id="fpsSelect">
-              <option value="15">15 FPS · Battery Saver</option>
-              <option value="24" selected>24 FPS · Balanced</option>
-              <option value="30">30 FPS · Smooth</option>
-            </select>
-          </div>
-        </div>
 
-        <details class="group">
-          <summary><span>Optional ESP32 Link</span><span class="row-sub">Tap to expand</span></summary>
-          <div class="row">
-            <div class="row-title">Enable ESP32 Bridge</div>
-            <label class="ios-switch"><input type="checkbox" id="esp32Switch"><span class="ios-track"></span></label>
+          <div class="section-label">Alerts &amp; Device</div>
+          <div class="group">
+            <div class="row">
+              <div><div class="row-title">Alarm sound</div><div class="row-sub">Hold speaker on Monitor for volume</div></div>
+              <label class="ios-switch"><input type="checkbox" id="soundSwitch" checked><span class="ios-track"></span></label>
+            </div>
+            <div class="row">
+              <div><div class="row-title">Vibration</div><div class="row-sub">Haptic pulse</div></div>
+              <label class="ios-switch"><input type="checkbox" id="vibSwitch" checked><span class="ios-track"></span></label>
+            </div>
+            <div class="row">
+              <div><div class="row-title">Keep screen on</div><div class="row-sub">Prevent sleep while active</div></div>
+              <label class="ios-switch"><input type="checkbox" id="wakeSwitch" checked><span class="ios-track"></span></label>
+            </div>
+            <div class="row row-stack">
+              <span class="row-title">Frame rate</span>
+              <select id="fpsSelect">
+                <option value="15">15 FPS (Battery)</option>
+                <option value="24" selected>24 FPS (Balanced)</option>
+                <option value="30">30 FPS (Smooth)</option>
+              </select>
+            </div>
           </div>
-          <div class="row row-stack">
-            <span class="row-sub">ESP32-CAM Stream URL (blank = phone camera)</span>
-            <input type="url" id="esp32CamInput" placeholder="http://192.168.4.1:81/stream">
-          </div>
-          <div class="row row-stack">
-            <span class="row-sub">ESP32 Alert Endpoint (ws:// or http://)</span>
-            <input type="url" id="esp32CtrlInput" placeholder="ws://192.168.4.1/ws">
-          </div>
-        </details>
+
+          <div class="section-label">Hardware Link</div>
+          <details class="group">
+            <summary>
+              <span class="row-title">ESP32 bridge</span>
+              <span class="row-sub">Optional</span>
+            </summary>
+            <div class="details-body">
+              <div class="row">
+                <div class="row-title">Enable bridge</div>
+                <label class="ios-switch"><input type="checkbox" id="esp32Switch"><span class="ios-track"></span></label>
+              </div>
+              <div class="row row-stack">
+                <span class="row-sub">ESP32-CAM stream URL</span>
+                <input type="url" id="esp32CamInput" placeholder="http://192.168.4.1:81/stream">
+              </div>
+              <div class="row row-stack">
+                <span class="row-sub">ESP32 alert endpoint</span>
+                <input type="url" id="esp32CtrlInput" placeholder="ws://192.168.4.1/ws">
+              </div>
+            </div>
+          </details>
+        </div>
       </section>
     </main>
 
-    <!-- Floating iOS Frosted Tab Bar -->
+    <!-- Floating Frosted Tab Bar -->
     <nav class="tabbar" role="tablist" aria-label="Primary navigation">
       <div class="tab-indicator" id="tabIndicator"></div>
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="monitor" data-idx="0">

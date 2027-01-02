@@ -23,7 +23,8 @@
       "output": "dist"
     },
     "win": {
-      "target": "nsis"
+      "target": "portable",
+      "signAndEditExecutable": false
     },
     "linux": {
       "target": "AppImage"

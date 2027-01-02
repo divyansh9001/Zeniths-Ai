@@ -52,10 +52,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install & Build Windows Installer
+      - name: Install & Build Windows Desktop App
         run: |
           npm install
-          npx electron-builder --win nsis --publish never
+          npx electron-builder --win portable --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: zeniths-desktop-win
@@ -72,21 +72,20 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.4' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.4' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.5' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.5' }}
           body: |
             ## Major Changes
-            - Dedicated minimal phone-first Android APK UI (`mobile/`) separate from the web app
-            - Lost-face / extreme head-turn alert tracking (`faceLostStart` timer)
-            - Dashboard Mount Mode with wider gaze zone for steering-wheel glances
-            - Dark Mode (deep pine-obsidian night palette) persisted in localStorage
-            - Signed release APK (`zeniths-release.jks`) for seamless in-place updates
+            - Fixed Settings vertical clipping bug (`flex-shrink`/layout) — every row, switch, and expanded ESP32 bridge section now has proper space
+            - New OLED Black (`#000000`) + Charcoal Grey + Warm Cream dark mode palette
+            - Animated top-right Sun/Moon theme toggle (sun dips down as moon & clouds rise, and vice versa with sunrays)
+            - Hold-and-slide volume gesture on Monitor speaker button (tap to mute, hold & drag vertically for 0–100% with live icon stages)
+            - Fixed Windows Desktop `.exe` build (`signAndEditExecutable: false`, portable single-file `.exe`)
 
             ## Minor Changes
-            - Removed Android WebView default grey video play-button placeholder (`poster` + opacity fade)
-            - Fixed collapsible Optional ESP32 Link `<details>` layout/switch glitches
-            - Lowered FaceMesh detection/tracking confidence to `0.4` for better side-angle tracking
-            - Added frosted liquid-glass surfaces and iOS-style tab/modal animations
+            - Removed redundant Dark Mode switch & volume slider from Settings
+            - Tightened copy to remove filler text
+            - Fixed random focus outline on floating tab bar pill
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe

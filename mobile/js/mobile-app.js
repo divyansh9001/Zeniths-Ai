@@ -8,7 +8,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
   }
 
   // Native <dialog> confirm
@@ -20,7 +20,22 @@
     dlg.showModal();
   }
 
-  // Sliding iOS Tab Bar
+  // Top-right Animated Sun / Moon Theme Toggle (OLED black + cream)
+  const themeFab = $('themeFab');
+  function applyTheme(isDark) {
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F4F6F2');
+  }
+  let isDark = localStorage.getItem('zeniths_theme') === 'dark';
+  applyTheme(isDark);
+  themeFab.addEventListener('click', () => {
+    isDark = !isDark;
+    localStorage.setItem('zeniths_theme', isDark ? 'dark' : 'light');
+    applyTheme(isDark);
+  });
+
+  // Sliding Tab Bar
   const indicator = $('tabIndicator');
   const tabBtns = document.querySelectorAll('.tab-btn');
   const views = {
@@ -41,19 +56,10 @@
     });
     if (name === 'stats') renderStats();
   }
+  tabBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab, Number(btn.dataset.idx))));
 
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab, Number(btn.dataset.idx)));
-  });
+  const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
-  // Format seconds compactly
-  const fmt = (sec) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
-  // Stats renderer
   function renderStats() {
     const sessions = SettingsStorage.getSessions();
     let time = 0, alerts = 0, eye = 0, head = 0;
@@ -70,7 +76,7 @@
 
     const list = $('sessionsList');
     if (!sessions.length) {
-      list.innerHTML = '<div class="row"><span class="row-sub">No sessions recorded yet</span></div>';
+      list.innerHTML = '<div class="row"><span class="row-sub">No sessions yet</span></div>';
       return;
     }
     list.innerHTML = sessions.slice(0, 15).map((s, i) => `
@@ -79,42 +85,53 @@
           <div class="row-title">Session #${sessions.length - i}</div>
           <div class="row-sub">${s.startTime ? new Date(s.startTime).toLocaleDateString() : 'Recent'} · ${fmt(s.durationSeconds || 0)}</div>
         </div>
-        <span class="row-val" style="color:${s.alertCount > 0 ? 'var(--alert)' : 'var(--primary)'};">${s.alertCount || 0} alerts</span>
+        <span class="row-val" style="color:${s.alertCount > 0 ? 'var(--alert)' : 'var(--primary)'};">${s.alertCount || 0}</span>
       </div>
     `).join('');
   }
 
-  // Theme (Dark / Light mode)
-  const darkSwitch = $('darkSwitch');
-  function applyTheme(isDark) {
-    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isDark ? '#0B1312' : '#F4F6F2');
-  }
-  const savedTheme = localStorage.getItem('zeniths_theme') === 'dark';
-  darkSwitch.checked = savedTheme;
-  applyTheme(savedTheme);
-  darkSwitch.addEventListener('change', () => {
-    const isDark = darkSwitch.checked;
-    localStorage.setItem('zeniths_theme', isDark ? 'dark' : 'light');
-    applyTheme(isDark);
-  });
+  // Dynamic Speaker Icon (mute / low / mid / high)
+  const volIcon = $('volIcon');
+  const muteBtn = $('muteBtn');
+  const volHud = $('volHud');
+  const volHudFill = $('volHudFill');
+  const volHudNum = $('volHudNum');
 
-  // Settings binding (auto-save on change)
+  function updateVolumeIcon(vol, enabled) {
+    const base = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>';
+    if (!enabled || vol <= 0.01) {
+      volIcon.innerHTML = base + '<line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>';
+      muteBtn.classList.remove('active');
+    } else if (vol < 0.35) {
+      volIcon.innerHTML = base + '<path d="M15 9.5a3.5 3.5 0 0 1 0 5"></path>';
+      muteBtn.classList.add('active');
+    } else if (vol < 0.72) {
+      volIcon.innerHTML = base + '<path d="M15.5 8.5a5 5 0 0 1 0 7"></path>';
+      muteBtn.classList.add('active');
+    } else {
+      volIcon.innerHTML = base + '<path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a9.5 9.5 0 0 1 0 14"></path>';
+      muteBtn.classList.add('active');
+    }
+    const pct = Math.round((enabled ? vol : 0) * 100);
+    volHudFill.style.height = `${pct}%`;
+    volHudNum.textContent = `${pct}%`;
+  }
+
+  // Settings elements
   const dashSwitch = $('dashSwitch');
   const delaySlider = $('delaySlider');
   const delayVal = $('delayVal');
   const eyeSwitch = $('eyeSwitch');
   const headSwitch = $('headSwitch');
   const soundSwitch = $('soundSwitch');
-  const volSlider = $('volSlider');
-  const volVal = $('volVal');
   const vibSwitch = $('vibSwitch');
   const wakeSwitch = $('wakeSwitch');
   const fpsSelect = $('fpsSelect');
   const esp32Switch = $('esp32Switch');
   const esp32CamInput = $('esp32CamInput');
   const esp32CtrlInput = $('esp32CtrlInput');
+
+  let currentVol = 0.85;
 
   function loadSettingsUI() {
     const s = SettingsStorage.getSettings();
@@ -124,8 +141,7 @@
     eyeSwitch.checked = s.eyeDetectionEnabled !== false;
     headSwitch.checked = s.headDetectionEnabled !== false;
     soundSwitch.checked = s.soundEnabled !== false;
-    volSlider.value = s.soundVolume;
-    volVal.textContent = Math.round(s.soundVolume * 100) + '%';
+    currentVol = Number.isFinite(Number(s.soundVolume)) ? Number(s.soundVolume) : 0.85;
     vibSwitch.checked = s.vibrationEnabled !== false;
     wakeSwitch.checked = s.wakeLockEnabled !== false;
     fpsSelect.value = String(s.targetFps || 24);
@@ -133,7 +149,7 @@
     esp32CamInput.value = s.esp32CamUrl || '';
     esp32CtrlInput.value = s.esp32ControlUrl || '';
     $('meshBtn').classList.toggle('active', s.meshOverlayEnabled !== false);
-    $('muteBtn').classList.toggle('active', s.soundEnabled !== false);
+    updateVolumeIcon(currentVol, soundSwitch.checked);
   }
 
   function saveAll(showMsg = false) {
@@ -143,7 +159,7 @@
       eyeDetectionEnabled: eyeSwitch.checked,
       headDetectionEnabled: headSwitch.checked,
       soundEnabled: soundSwitch.checked,
-      soundVolume: Number(volSlider.value),
+      soundVolume: currentVol,
       vibrationEnabled: vibSwitch.checked,
       wakeLockEnabled: wakeSwitch.checked,
       targetFps: Number(fpsSelect.value) || 24,
@@ -152,32 +168,30 @@
       esp32ControlUrl: esp32CtrlInput.value.trim()
     });
     engine.loadSettings();
-    $('muteBtn').classList.toggle('active', soundSwitch.checked);
+    updateVolumeIcon(currentVol, soundSwitch.checked);
     if (showMsg) toast('Saved');
   }
 
   delaySlider.addEventListener('input', () => { delayVal.textContent = Number(delaySlider.value).toFixed(1) + 's'; });
   delaySlider.addEventListener('change', () => saveAll(true));
-  volSlider.addEventListener('input', () => { volVal.textContent = Math.round(volSlider.value * 100) + '%'; });
-  volSlider.addEventListener('change', () => saveAll(true));
   [dashSwitch, eyeSwitch, headSwitch, soundSwitch, vibSwitch, wakeSwitch, fpsSelect, esp32Switch, esp32CamInput, esp32CtrlInput].forEach((el) => {
     el.addEventListener('change', () => saveAll(true));
   });
 
   $('clearStatsBtn').addEventListener('click', () => {
-    confirmAction('Clear Stats', 'Delete all locally recorded sessions and alerts?', () => {
+    confirmAction('Clear stats', 'Delete all recorded sessions?', () => {
       SettingsStorage.clearAllData();
       renderStats();
-      toast('Stats cleared');
+      toast('Cleared');
     });
   });
 
   $('resetSettingsBtn').addEventListener('click', () => {
-    confirmAction('Reset Settings', 'Restore all detection and alert defaults?', () => {
+    confirmAction('Reset settings', 'Restore defaults?', () => {
       SettingsStorage.resetSettings();
       loadSettingsUI();
       engine.loadSettings();
-      toast('Defaults restored');
+      toast('Reset done');
     });
   });
 
@@ -195,19 +209,15 @@
   const toggleRunBtn = $('toggleRunBtn');
   const runIcon = $('runIcon');
   const runLabel = $('runLabel');
-
   let running = false;
 
   const engine = new AlertAIDetectionEngine({
     videoElement: $('webcamVideo'),
     canvasElement: $('landmarkCanvas'),
-
     onStatusUpdate: (st) => {
       const s = SettingsStorage.getSettings();
       const target = Number.isFinite(Number(s.alertDuration)) ? Number(s.alertDuration) : 3;
-
       fpsPill.textContent = st.actualFps ? `${st.actualFps} FPS` : '-- FPS';
-
       if (st.cameraStatus === 'Connected') {
         vf.classList.add('is-live');
         vfEmpty.classList.add('hidden');
@@ -219,28 +229,23 @@
         statusDot.className = 'dot';
         statusText.textContent = 'Standby';
       }
-
       earVal.textContent = st.earValue !== null ? st.earValue.toFixed(2) : '--';
       yawVal.textContent = st.headDirection === 'CENTER' ? 'CTR' : st.headDirection === 'LEFT' ? 'L' : st.headDirection === 'RIGHT' ? 'R' : '--';
-
       const elapsed = Math.max(st.eyeElapsed || 0, st.headElapsed || 0);
       const pct = target > 0 ? Math.min(100, (elapsed / target) * 100) : 0;
-      timerLabel.textContent = `Timer ${elapsed.toFixed(1)}s`;
+      timerLabel.textContent = `${elapsed.toFixed(1)}s`;
       timerBar.style.width = `${pct}%`;
       timerBar.className = 'vf-bar' + (pct >= 100 ? ' alert' : pct > 0 ? ' warn' : '');
     },
-
     onAlert: (ev) => {
       vf.classList.add('is-alert');
       alertToast.textContent = ev.reason;
       alertToast.classList.add('active');
     },
-
     onAlertClear: () => {
       vf.classList.remove('is-alert');
       alertToast.classList.remove('active');
     },
-
     onError: (err) => {
       toast(err.message || 'Camera error');
       setRunningUI(false);
@@ -261,20 +266,11 @@
   }
 
   toggleRunBtn.addEventListener('click', async () => {
-    if (running) {
-      engine.stop();
-      setRunningUI(false);
-      return;
-    }
+    if (running) { engine.stop(); setRunningUI(false); return; }
     toggleRunBtn.disabled = true;
-    try {
-      await engine.start();
-      setRunningUI(true);
-    } catch (e) {
-      setRunningUI(false);
-    } finally {
-      toggleRunBtn.disabled = false;
-    }
+    try { await engine.start(); setRunningUI(true); }
+    catch { setRunningUI(false); }
+    finally { toggleRunBtn.disabled = false; }
   });
 
   $('meshBtn').addEventListener('click', () => {
@@ -283,17 +279,68 @@
     btn.classList.toggle('active', on);
     engine.setMeshOverlay(on);
     SettingsStorage.saveSettings({ meshOverlayEnabled: on });
-    toast(on ? 'Mesh On' : 'Mesh Off');
+    toast(on ? 'Mesh on' : 'Mesh off');
   });
 
-  $('muteBtn').addEventListener('click', () => {
-    const on = !soundSwitch.checked;
-    soundSwitch.checked = on;
-    $('muteBtn').classList.toggle('active', on);
-    engine.setSoundEnabled(on);
-    SettingsStorage.saveSettings({ soundEnabled: on });
-    toast(on ? 'Audio On' : 'Muted');
+  // Hold-and-slide volume gesture on muteBtn (tap toggles mute, hold + drag adjusts 0–100%)
+  let holdTimer = null;
+  let sliding = false;
+  let startY = 0;
+  let startVol = 0.85;
+
+  function endSlide() {
+    clearTimeout(holdTimer);
+    if (sliding) {
+      sliding = false;
+      volHud.classList.remove('show');
+      saveAll(false);
+    }
+  }
+
+  muteBtn.addEventListener('pointerdown', (e) => {
+    startY = e.clientY;
+    startVol = currentVol;
+    muteBtn.setPointerCapture(e.pointerId);
+    holdTimer = setTimeout(() => {
+      sliding = true;
+      volHud.classList.add('show');
+      updateVolumeIcon(currentVol, currentVol > 0.01);
+    }, 180);
   });
+
+  muteBtn.addEventListener('pointermove', (e) => {
+    if (!sliding) {
+      if (Math.abs(startY - e.clientY) > 10) {
+        clearTimeout(holdTimer);
+        sliding = true;
+        volHud.classList.add('show');
+      } else {
+        return;
+      }
+    }
+    const delta = (startY - e.clientY) / 110;
+    currentVol = Math.max(0, Math.min(1, startVol + delta));
+    soundSwitch.checked = currentVol > 0.01;
+    engine.soundVolume = currentVol;
+    engine.setSoundEnabled(soundSwitch.checked);
+    updateVolumeIcon(currentVol, soundSwitch.checked);
+  });
+
+  muteBtn.addEventListener('pointerup', () => {
+    if (!sliding) {
+      clearTimeout(holdTimer);
+      const on = !soundSwitch.checked;
+      soundSwitch.checked = on;
+      if (on && currentVol < 0.05) currentVol = 0.5;
+      engine.soundVolume = currentVol;
+      engine.setSoundEnabled(on);
+      saveAll(false);
+      toast(on ? `Volume ${Math.round(currentVol * 100)}%` : 'Muted');
+    } else {
+      endSlide();
+    }
+  });
+  muteBtn.addEventListener('pointercancel', endSlide);
 
   loadSettingsUI();
   renderStats();
