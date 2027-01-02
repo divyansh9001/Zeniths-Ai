@@ -39,16 +39,23 @@
     </button>
 
     <main class="views">
-      <!-- TAB 1: HOME / ROADSIDE ASSIST -->
+      <!-- TAB 1: HOME -->
       <section class="view active" id="view-home" aria-label="Home">
         <div class="view-inner">
-          <div class="page-head">
-            <div>
-              <h1 class="page-title">What's the issue?</h1>
-              <p class="row-sub" style="margin-top:3px;">Offline guide, GPS &amp; instant maps</p>
+          <div class="home-hero">
+            <div class="home-hero-top">
+              <span class="home-brand-dot"></span>
+              <span class="home-kicker">ZENITHS</span>
+            </div>
+            <h1 class="home-title">Drive safe.</h1>
+            <p class="home-sub">Roadside help, live GPS &amp; emergency numbers.</p>
+            <div class="gps-row" style="margin-top:14px;padding-top:12px;">
+              <span class="row-sub" id="gpsText">GPS: tap to locate</span>
+              <button type="button" class="gps-btn" id="gpsBtn">Locate / Copy</button>
             </div>
           </div>
 
+          <div class="section-label">Roadside Help</div>
           <div class="assist-grid">
             <div class="assist-card" data-issue="tire">
               <div class="assist-icon">
@@ -56,7 +63,7 @@
               </div>
               <div class="assist-title">Flat Tire</div>
               <div class="assist-sub">Replacement or repair</div>
-              <button class="assist-btn" data-issue="tire">Request</button>
+              <button class="assist-btn" data-issue="tire">Help</button>
             </div>
 
             <div class="assist-card" data-issue="fuel">
@@ -65,7 +72,7 @@
               </div>
               <div class="assist-title">Out of Fuel</div>
               <div class="assist-sub">Gas or EV top-up</div>
-              <button class="assist-btn" data-issue="fuel">Request</button>
+              <button class="assist-btn" data-issue="fuel">Help</button>
             </div>
 
             <div class="assist-card" data-issue="jumpstart">
@@ -74,7 +81,7 @@
               </div>
               <div class="assist-title">Jumpstart</div>
               <div class="assist-sub">Battery check &amp; start</div>
-              <button class="assist-btn" data-issue="jumpstart">Request</button>
+              <button class="assist-btn" data-issue="jumpstart">Help</button>
             </div>
 
             <div class="assist-card" data-issue="towing">
@@ -83,26 +90,16 @@
               </div>
               <div class="assist-title">Towing</div>
               <div class="assist-sub">Nearest service center</div>
-              <button class="assist-btn" data-issue="towing">Request</button>
+              <button class="assist-btn" data-issue="towing">Help</button>
             </div>
           </div>
 
-          <div class="section-label" style="margin-top:4px;">Offline AI Helper</div>
-          <div class="group ai-box">
-            <form class="ai-form" id="offlineAiForm">
-              <input type="text" id="offlineAiInput" placeholder="Ask offline (e.g. engine hot, drowsy, SOS)">
-              <button type="submit" class="ai-send" aria-label="Ask">Ask</button>
-            </form>
-            <div class="gps-row">
-              <span class="row-sub" id="gpsText">GPS: tap to locate</span>
-              <button type="button" class="gps-btn" id="gpsBtn">Locate / Copy</button>
-            </div>
-          </div>
-
+          <div class="section-label">Emergency (India)</div>
           <div class="sos-strip">
-            <a href="tel:112" class="sos-pill">Call 112</a>
+            <a href="tel:112" class="sos-pill sos-urgent">SOS 112</a>
             <a href="tel:1033" class="sos-pill">Highway 1033</a>
-            <button type="button" class="sos-pill sos-monitor" id="quickMonitorBtn">Open Monitor</button>
+            <a href="tel:108" class="sos-pill">Ambulance 108</a>
+            <a href="tel:100" class="sos-pill">Police 100</a>
           </div>
         </div>
       </section>

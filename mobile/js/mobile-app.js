@@ -71,7 +71,23 @@
     assistDialog.showModal();
   }
 
-  $('assistCloseBtn').addEventListener('click', () => assistDialog.close());
+  function closeDialogAnimated(d) {
+    if (!d || !d.open || d.classList.contains('is-closing')) return;
+    d.classList.add('is-closing');
+    setTimeout(() => {
+      d.classList.remove('is-closing');
+      d.close();
+    }, 175);
+  }
+
+  $('assistCloseBtn').addEventListener('click', () => closeDialogAnimated(assistDialog));
+  assistDialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeDialogAnimated(assistDialog);
+  });
+  assistDialog.addEventListener('click', (e) => {
+    if (e.target === assistDialog) closeDialogAnimated(assistDialog);
+  });
   $('assistMapBtn').addEventListener('click', () => {
     window.openMapSearch(activeMapQuery, lastCoords);
   });
@@ -82,15 +98,6 @@
       const info = window.ROADSIDE_DATA[btn.dataset.issue];
       if (info) openAssistGuide(info);
     });
-  });
-
-  $('offlineAiForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = $('offlineAiInput');
-    const q = input.value.trim();
-    if (!q) return;
-    openAssistGuide(window.matchOfflineIntent(q));
-    input.value = '';
   });
 
   $('gpsBtn').addEventListener('click', () => {
@@ -113,8 +120,6 @@
       { enableHighAccuracy: true, timeout: 6000 }
     );
   });
-
-  $('quickMonitorBtn').addEventListener('click', () => switchTab('monitor', 1));
 
   const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
