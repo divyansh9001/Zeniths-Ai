@@ -20,6 +20,15 @@
     dlg.showModal();
   }
 
+  // Welcome Launch Screen
+  const welcomeScreen = $('welcomeScreen');
+  const enterAppBtn = $('enterAppBtn');
+  if (welcomeScreen && enterAppBtn) {
+    enterAppBtn.addEventListener('click', () => {
+      welcomeScreen.classList.add('is-hidden');
+    });
+  }
+
   // Top-right Animated Sun / Moon Theme Toggle (OLED black + cream)
   const themeFab = $('themeFab');
   function applyTheme(isDark) {
@@ -282,53 +291,35 @@
     toast(on ? 'Mesh on' : 'Mesh off');
   });
 
-  // Hold-and-slide volume gesture on muteBtn (tap toggles mute, hold + drag adjusts 0–100%)
-  let holdTimer = null;
+  // Hold-and-slide volume gesture (tracks anywhere on screen until released)
   let sliding = false;
+  let moved = false;
   let startY = 0;
   let startVol = 0.85;
 
-  function endSlide() {
-    clearTimeout(holdTimer);
-    if (sliding) {
-      sliding = false;
-      volHud.classList.remove('show');
-      saveAll(false);
-    }
-  }
-
-  muteBtn.addEventListener('pointerdown', (e) => {
-    startY = e.clientY;
-    startVol = currentVol;
-    muteBtn.setPointerCapture(e.pointerId);
-    holdTimer = setTimeout(() => {
+  function onSlideMove(clientY) {
+    const dy = startY - clientY;
+    if (!moved && Math.abs(dy) > 6) moved = true;
+    if (!moved && !sliding) return;
+    if (!sliding) {
       sliding = true;
       volHud.classList.add('show');
-      updateVolumeIcon(currentVol, currentVol > 0.01);
-    }, 180);
-  });
-
-  muteBtn.addEventListener('pointermove', (e) => {
-    if (!sliding) {
-      if (Math.abs(startY - e.clientY) > 10) {
-        clearTimeout(holdTimer);
-        sliding = true;
-        volHud.classList.add('show');
-      } else {
-        return;
-      }
     }
-    const delta = (startY - e.clientY) / 110;
+    const delta = dy / 140;
     currentVol = Math.max(0, Math.min(1, startVol + delta));
     soundSwitch.checked = currentVol > 0.01;
     engine.soundVolume = currentVol;
     engine.setSoundEnabled(soundSwitch.checked);
     updateVolumeIcon(currentVol, soundSwitch.checked);
-  });
+  }
 
-  muteBtn.addEventListener('pointerup', () => {
-    if (!sliding) {
-      clearTimeout(holdTimer);
+  function onSlideEnd() {
+    window.removeEventListener('pointermove', handleWindowMove);
+    window.removeEventListener('pointerup', onSlideEnd);
+    window.removeEventListener('pointercancel', onSlideEnd);
+    if (!moved) {
+      sliding = false;
+      volHud.classList.remove('show');
       const on = !soundSwitch.checked;
       soundSwitch.checked = on;
       if (on && currentVol < 0.05) currentVol = 0.5;
@@ -337,10 +328,29 @@
       saveAll(false);
       toast(on ? `Volume ${Math.round(currentVol * 100)}%` : 'Muted');
     } else {
-      endSlide();
+      sliding = false;
+      volHud.classList.remove('show');
+      saveAll(false);
     }
+  }
+
+  function handleWindowMove(e) {
+    e.preventDefault();
+    onSlideMove(e.clientY);
+  }
+
+  muteBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    startY = e.clientY;
+    startVol = currentVol;
+    moved = false;
+    sliding = true;
+    volHud.classList.add('show');
+    updateVolumeIcon(currentVol, currentVol > 0.01);
+    window.addEventListener('pointermove', handleWindowMove, { passive: false });
+    window.addEventListener('pointerup', onSlideEnd);
+    window.addEventListener('pointercancel', onSlideEnd);
   });
-  muteBtn.addEventListener('pointercancel', endSlide);
 
   loadSettingsUI();
   renderStats();

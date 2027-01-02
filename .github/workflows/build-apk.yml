@@ -72,20 +72,16 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.5' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.5' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.6' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.6' }}
           body: |
             ## Major Changes
-            - Fixed Settings vertical clipping bug (`flex-shrink`/layout) — every row, switch, and expanded ESP32 bridge section now has proper space
-            - New OLED Black (`#000000`) + Charcoal Grey + Warm Cream dark mode palette
-            - Animated top-right Sun/Moon theme toggle (sun dips down as moon & clouds rise, and vice versa with sunrays)
-            - Hold-and-slide volume gesture on Monitor speaker button (tap to mute, hold & drag vertically for 0–100% with live icon stages)
-            - Fixed Windows Desktop `.exe` build (`signAndEditExecutable: false`, portable single-file `.exe`)
+            - Added frosted-glass Welcome & Usage launch screen (`ZENITHS`, 3-step guide, Open Monitor CTA) before Monitor opens
+            - Fixed mobile hold-and-slide volume gesture (`touch-action: none`, window-level tracking so it slides anywhere until released)
+            - Soft frosted liquid-glass background on top-right animated Sun/Moon theme toggle
 
             ## Minor Changes
-            - Removed redundant Dark Mode switch & volume slider from Settings
-            - Tightened copy to remove filler text
-            - Fixed random focus outline on floating tab bar pill
+            - Smoother launch dismissal, fade/scale transitions, and volume HUD pop animations
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe

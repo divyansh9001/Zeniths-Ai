@@ -12,6 +12,37 @@
 </head>
 <body>
   <div class="app">
+    <!-- Welcome / Usage Launch Screen -->
+    <div class="welcome-screen" id="welcomeScreen" role="dialog" aria-labelledby="welcomeTitle">
+      <div class="welcome-card">
+        <div class="welcome-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <h1 class="welcome-title" id="welcomeTitle">ZENITHS</h1>
+        <p class="welcome-sub">On-device eye &amp; head vigilance monitor. Zero cloud uploads.</p>
+
+        <div class="welcome-steps">
+          <div class="w-step">
+            <span class="w-num">1</span>
+            <span>Mount phone facing you on desk or dashboard</span>
+          </div>
+          <div class="w-step">
+            <span class="w-num">2</span>
+            <span>Tap <strong>Start</strong> to lock 468-point FaceMesh</span>
+          </div>
+          <div class="w-step">
+            <span class="w-num">3</span>
+            <span>Hold &amp; slide speaker button to tune alarm volume</span>
+          </div>
+        </div>
+
+        <button class="ctrl-main welcome-cta" id="enterAppBtn">Open Monitor</button>
+      </div>
+    </div>
+
     <!-- Top-right Animated Sun / Moon Theme Toggle -->
     <button class="theme-fab" id="themeFab" aria-label="Toggle dark mode" title="Toggle theme">
       <span class="sky-layer sky-sun" aria-hidden="true">
