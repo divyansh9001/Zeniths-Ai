@@ -1108,3 +1108,53 @@ dialog.is-closing::backdrop {
   border-color: var(--primary);
 }
 .mood-pill:active { transform: scale(0.94); }
+
+/* Proper Tactile Button System */
+.assist-btn,
+.gps-action-btn,
+.dlg-btn {
+  border-radius: 14px;
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 180ms var(--spring), box-shadow 180ms var(--ease), filter 160ms ease;
+}
+.assist-btn {
+  padding: 11px 14px;
+  font-size: 0.85rem;
+}
+.gps-action-btn {
+  padding: 10px 16px;
+  font-size: 0.82rem;
+}
+.assist-btn:hover,
+.gps-action-btn:hover,
+.ctrl-main:hover {
+  filter: brightness(1.06);
+}
+.assist-btn:active,
+.gps-action-btn:active,
+.sos-pill:active,
+.mood-pill:active,
+.ctrl-main:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.3);
+}
+.sos-pill {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-weight: 600;
+  padding: 12px 14px;
+  border-radius: 14px;
+  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.22);
+  transition: transform 180ms var(--spring), background 180ms ease;
+}
+.mood-pill {
+  padding: 10px 8px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.2);
+}
+.ctrl-main {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
