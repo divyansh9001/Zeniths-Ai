@@ -72,14 +72,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.12' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.12' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.13' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.13' }}
           body: |
             ## Major Changes
-            - Redesigned all buttons (Roadside Help, GPS, Emergency dials, Mood presets, Start/Stop) with proper tactile elevation, hairline inner highlight, and spring press feedback
+            - Added **In-App Update Checker** (checks GitHub Releases once per launch + **Check** button in Settings)
+            - Frosted glass **Update Available** popup with app icon, **Update** button, **Cancel** button, and expandable **Info (`i`)** changelog toggle
 
             ## Minor Changes
-            - Consistent `14px` radius and `Plus Jakarta Sans` typography across buttons
+            - Direct APK download link resolution from GitHub Release assets
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe

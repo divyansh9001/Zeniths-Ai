@@ -432,6 +432,58 @@
     });
   });
 
+  // In-App GitHub Releases Update Checker (once per launch + manual button in Settings)
+  const APP_VERSION = '27.0.13';
+  const updDialog = $('updateDialog');
+  const updNotes = $('updNotes');
+  const updInfoBtn = $('updInfoBtn');
+  const updCancelBtn = $('updCancelBtn');
+  const updDownloadBtn = $('updDownloadBtn');
+
+  function isNewerVersion(remote, local) {
+    const a = String(remote || '').replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+    const b = String(local || '').replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      if ((a[i] || 0) > (b[i] || 0)) return true;
+      if ((a[i] || 0) < (b[i] || 0)) return false;
+    }
+    return false;
+  }
+
+  async function checkForUpdates(manual = false) {
+    try {
+      const res = await fetch('https://api.github.com/repos/divyansh9001/Zeniths-Ai/releases/latest', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Network');
+      const data = await res.json();
+      const latestTag = data.tag_name || '';
+      if (isNewerVersion(latestTag, APP_VERSION)) {
+        $('updVersionTag').textContent = `${APP_VERSION} → ${latestTag}`;
+        updNotes.textContent = data.body || 'New version available on GitHub Releases.';
+        updNotes.style.display = 'none';
+        const apk = (data.assets || []).find((a) => a.name && a.name.endsWith('.apk'));
+        updDownloadBtn.href = apk ? apk.browser_download_url : (data.html_url || updDownloadBtn.href);
+        updDialog.showModal();
+      } else if (manual) {
+        toast(`Up to date (${APP_VERSION})`);
+      }
+    } catch {
+      if (manual) toast('Unable to check updates');
+    }
+  }
+
+  updInfoBtn.addEventListener('click', () => {
+    updNotes.style.display = updNotes.style.display === 'none' ? 'block' : 'none';
+  });
+  updCancelBtn.addEventListener('click', () => closeDialogAnimated(updDialog));
+  updDialog.addEventListener('click', (e) => { if (e.target === updDialog) closeDialogAnimated(updDialog); });
+  $('checkUpdateBtn').addEventListener('click', () => {
+    toast('Checking...');
+    checkForUpdates(true);
+  });
+
+  // Auto-check once per launch
+  checkForUpdates(false);
+
   loadSettingsUI();
   renderStats();
 })();

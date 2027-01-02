@@ -262,6 +262,17 @@
             </div>
           </div>
 
+          <div class="section-label">App</div>
+          <div class="group">
+            <div class="row">
+              <div>
+                <div class="row-title">Version <span id="appVersionLabel">27.0.13</span></div>
+                <div class="row-sub">Checks GitHub Releases once per launch</div>
+              </div>
+              <button type="button" class="gps-action-btn" id="checkUpdateBtn">Check</button>
+            </div>
+          </div>
+
           <div class="section-label">Hardware Link</div>
           <details class="group">
             <summary>
@@ -317,6 +328,26 @@
     <div class="dialog-actions">
       <button type="button" id="assistCloseBtn" class="dlg-btn dlg-cancel">Close</button>
       <button type="button" id="assistMapBtn" class="dlg-btn dlg-map">Open Maps</button>
+    </div>
+  </dialog>
+
+  <dialog id="updateDialog" class="glass-dialog" aria-labelledby="updTitle">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="assets/favicon.svg" alt="" width="28" height="28" style="border-radius:8px;">
+        <div>
+          <h3 id="updTitle" style="font-size:1.05rem;color:var(--primary);line-height:1.1;">Update Available</h3>
+          <span id="updVersionTag" class="row-sub"></span>
+        </div>
+      </div>
+      <button type="button" class="info-icon-btn" id="updInfoBtn" aria-label="Show changelog" title="What's new">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+      </button>
+    </div>
+    <pre id="updNotes" class="upd-notes" style="display:none;"></pre>
+    <div class="dialog-actions">
+      <button type="button" id="updCancelBtn" class="dlg-btn dlg-cancel">Cancel</button>
+      <a id="updDownloadBtn" class="dlg-btn dlg-map" href="https://github.com/divyansh9001/Zeniths-Ai/releases/latest" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Update</a>
     </div>
   </dialog>
 
