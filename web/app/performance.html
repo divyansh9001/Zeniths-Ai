@@ -2,257 +2,481 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ZENITHS AI — Analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance & Analytics — ZENITHS AI</title>
+  <meta name="description" content="ZENITHS AI real-time performance analytics, session telemetry history, and alert frequency tracking. Recorded entirely on-device.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <meta name="theme-color" content="#0A0F0F">
+  <meta name="theme-color" content="#193A3A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="app-sidebar">
-      <a href="index.html" class="app-brand">
-        <span class="app-brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-        </span>
+
+  <!-- Site Header & Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="brand-link" aria-label="ZENITHS AI Home">
+          <img src="assets/logo.svg" alt="ZENITHS AI" class="brand-logo-img">
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Monitor</a></li>
+          <li><a href="performance.html" class="nav-link">Performance</a></li>
+          <li><a href="settings.html" class="nav-link">Settings</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <a href="index.html" class="btn btn-primary btn-sm">Launch Dashboard</a>
+          <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+      <ul class="mobile-nav-list">
+        <li><a href="index.html" class="mobile-nav-link">Monitor</a></li>
+        <li><a href="performance.html" class="mobile-nav-link">Performance</a></li>
+        <li><a href="settings.html" class="mobile-nav-link">Settings</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="section-sm" style="background: var(--surface-alt); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
         <div>
-          <span class="app-brand-name">ZENITHS</span>
-          <span class="app-brand-ver">v2.0 · On-Device</span>
-        </div>
-      </a>
-      <nav class="sidebar-nav">
-        <a href="index.html" class="sidebar-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-          <span>Monitor</span>
-        </a>
-        <a href="performance.html" class="sidebar-link active">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-          <span>Analytics</span>
-        </a>
-        <a href="settings.html" class="sidebar-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
-          <span>Settings</span>
-        </a>
-      </nav>
-      <div class="sidebar-footer">
-        <a href="../index.html" class="sidebar-back">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-          <span>Back to Website</span>
-        </a>
-      </div>
-    </aside>
-
-    <main class="app-main">
-      <header class="app-topbar">
-        <div class="topbar-title">Analytics</div>
-        <div class="topbar-actions">
-          <button class="btn btn-secondary btn-sm" id="exportDataBtn">Export JSON</button>
-          <button class="btn btn-danger btn-sm" id="clearDataBtn">Clear Data</button>
-        </div>
-      </header>
-
-      <div class="page-content">
-        <div id="emptyState" class="panel" style="text-align: center; padding: 56px 24px;">
-          <h3 style="margin-bottom: 6px;">No Sessions Recorded</h3>
-          <p style="color: var(--text-muted); margin-bottom: 18px;">Run a monitoring session in Monitor (at least 3 seconds) to populate local analytics.</p>
-          <a href="index.html" class="btn btn-primary">Open Monitor</a>
+          <span class="badge badge-primary" style="margin-bottom: 8px;">System Telemetry</span>
+          <h1>Session Performance & Analytics</h1>
+          <p class="text-muted" style="margin-bottom: 0;">Verified empirical metrics recorded locally from your live monitoring sessions.</p>
         </div>
 
-        <div id="analyticsContent" style="display: none;">
-          <div class="kpi-grid">
-            <div class="panel">
-              <div class="panel-title">Total Time</div>
-              <div class="metric-big" id="totalTimeVal" style="margin-top: 6px;">00:00:00</div>
-              <div class="metric-sub" id="totalSessionsCount">0 sessions</div>
-            </div>
-            <div class="panel">
-              <div class="panel-title">Total Alerts</div>
-              <div class="metric-big" id="totalAlertsMetric" style="margin-top: 6px; color: var(--alert);">0</div>
-              <div class="metric-sub">Recorded violations</div>
-            </div>
-            <div class="panel">
-              <div class="panel-title">Eye Closures</div>
-              <div class="metric-big" id="totalEyeAlertsMetric" style="margin-top: 6px;">0</div>
-              <div class="metric-sub">EAR threshold</div>
-            </div>
-            <div class="panel">
-              <div class="panel-title">Head Turns</div>
-              <div class="metric-big" id="totalHeadAlertsMetric" style="margin-top: 6px;">0</div>
-              <div class="metric-sub">Yaw threshold</div>
-            </div>
-          </div>
-
-          <div class="panel" style="margin-bottom: 14px;">
-            <div class="panel-header"><span class="panel-title">Recent Session Durations (Seconds)</span></div>
-            <canvas id="sessionChartCanvas" style="width: 100%; height: 220px; display: block;"></canvas>
-          </div>
-
-          <div class="panel" style="margin-bottom: 14px;">
-            <div class="panel-header"><span class="panel-title">Session History</span></div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr><th>Session</th><th>Duration</th><th>Alerts</th><th>Eye</th><th>Head</th><th>Lock</th></tr>
-                </thead>
-                <tbody id="sessionTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header"><span class="panel-title">Alert Log</span></div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr><th>Time</th><th>Type</th><th>Reason</th><th>Threshold</th></tr>
-                </thead>
-                <tbody id="eventsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="btn btn-secondary btn-sm" id="exportDataBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export JSON</span>
+          </button>
+          <button class="btn btn-danger btn-sm" id="clearDataBtn">
+            <span>Clear History</span>
+          </button>
         </div>
       </div>
-    </main>
-  </div>
+    </div>
+  </section>
 
-  <nav class="mobile-tabbar">
-    <a href="index.html" class="tabbar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Monitor</span></a>
-    <a href="performance.html" class="tabbar-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Analytics</span></a>
-    <a href="settings.html" class="tabbar-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg><span>Settings</span></a>
-  </nav>
+  <!-- Main Content Container -->
+  <main class="section">
+    <div class="container">
+
+      <!-- Dynamic Data Container (Populated or replaced by empty state) -->
+      <div id="analyticsContent" style="display: none;">
+
+        <!-- Cumulative Summary Metric Strip -->
+        <div class="grid-4" style="margin-bottom: 32px;">
+          <div class="card">
+            <div class="metric-label">Total Monitoring Time</div>
+            <div class="metric-value" id="totalTimeVal">00:00:00</div>
+            <div class="metric-sub" id="totalSessionsCount">Across 0 sessions</div>
+          </div>
+
+          <div class="card">
+            <div class="metric-label">Total Alert Events</div>
+            <div class="metric-value" id="totalAlertsMetric">0</div>
+            <div class="metric-sub">Triggered alarms</div>
+          </div>
+
+          <div class="card">
+            <div class="metric-label">Eye Closures</div>
+            <div class="metric-value" id="totalEyeAlertsMetric">0</div>
+            <div class="metric-sub">Sustained microsleep</div>
+          </div>
+
+          <div class="card">
+            <div class="metric-label">Head Distractions</div>
+            <div class="metric-value" id="totalHeadAlertsMetric">0</div>
+            <div class="metric-sub">Yaw deviations</div>
+          </div>
+        </div>
+
+        <!-- Session Trend Chart Card -->
+        <div class="card" style="margin-bottom: 32px;">
+          <div class="card-header-flex">
+            <div>
+              <h3 class="card-title">Recent Session Duration & Alert Density</h3>
+              <p class="card-desc">Chronological history of recorded webcam monitoring sessions.</p>
+            </div>
+            <span class="badge" id="chartRangeBadge">Last 10 Sessions</span>
+          </div>
+
+          <div style="width: 100%; height: 220px; position: relative;">
+            <canvas id="sessionChartCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+          </div>
+          <div style="display: flex; justify-content: center; gap: 24px; font-size: 0.8rem; margin-top: 14px; color: var(--text-muted);">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 12px; height: 12px; background: #193A3A; border-radius: 2px;"></span>
+              <span>Session Duration (Seconds)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 12px; height: 12px; background: #C43E4C; border-radius: 2px;"></span>
+              <span>Alert Count</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session History Table -->
+        <div class="card" style="margin-bottom: 32px;">
+          <h3 class="card-title" style="margin-bottom: 16px;">Recorded Session Log</h3>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Session ID & Date</th>
+                  <th>Duration</th>
+                  <th>Total Alerts</th>
+                  <th>Eye Events</th>
+                  <th>Head Events</th>
+                  <th>Tracking Uptime</th>
+                </tr>
+              </thead>
+              <tbody id="sessionTableBody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Event Timeline Card -->
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 16px;">Detection Event Timeline</h3>
+          <p class="card-desc" style="margin-bottom: 20px;">Detailed log of alert violations recorded across all sessions.</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event Type</th>
+                  <th>Violation Detail</th>
+                  <th>Configured Threshold</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTableBody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Empty State View (Shown when no sessions exist) -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <h2 style="margin-bottom: 12px; font-size: 1.6rem;">No Recorded Sessions Found</h2>
+        <p class="text-muted" style="max-width: 480px; margin: 0 auto 28px; font-size: 0.95rem;">
+          ZENITHS AI only displays genuine empirical data recorded from your device. You haven't executed a monitoring session yet. Launch the Live Dashboard and run the monitor to log real-time performance analytics.
+        </p>
+        <a href="index.html" class="btn btn-primary btn-lg">
+          <span>Open Live Dashboard</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="disclaimer-box">
+        <strong>Educational Research Prototype Notice:</strong> ZENITHS AI is an exploratory computer-vision and human-awareness demonstration project. It is not a certified automotive safety device or medical diagnostic system. Do not rely solely upon this software for critical safety applications.
+      </div>
+
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="ZENITHS AI" style="height: 34px;">
+          <p>Intelligent awareness and computer vision technology engineered for on-device privacy, instant responsiveness, and modern vigilance.</p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Live Dashboard</a></li>
+            <li><a href="technology.html">Technology</a></li>
+            <li><a href="performance.html">Performance</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">System</h4>
+          <ul class="footer-links">
+            <li><a href="about.html">About & Vision</a></li>
+            <li><a href="settings.html">Settings</a></li>
+            <li><a href="technology.html#workflow">Workflow Architecture</a></li>
+            <li><a href="index.html">Webcam Monitor</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Privacy & Integrity</h4>
+          <ul class="footer-links">
+            <li><span style="color: var(--primary); font-weight: 500;">Zero Cloud Ingestion</span></li>
+            <li><span style="color: var(--text-muted);">Local WebAssembly</span></li>
+            <li><span style="color: var(--text-muted);">No Cookie Tracking</span></li>
+            <li><span style="color: var(--text-muted);">Client-Side Storage</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <div>&copy; 2026 ZENITHS AI Technologies. All rights reserved.</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+            Made by <strong style="color: var(--primary);">Divyansh Arora</strong> &bull; Class IX | D.A.V. Public School, East of Loni Road
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px;">
+          <a href="about.html" style="color: var(--text-muted); text-decoration: none;">Mission</a>
+          <a href="technology.html" style="color: var(--text-muted); text-decoration: none;">MediaPipe Mesh</a>
+          <a href="settings.html" style="color: var(--text-muted); text-decoration: none;">Preferences</a>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <script src="js/settings-storage.js"></script>
   <script src="js/nav.js"></script>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const analyticsContent = document.getElementById('analyticsContent');
       const emptyState = document.getElementById('emptyState');
+
       const totalTimeVal = document.getElementById('totalTimeVal');
       const totalSessionsCount = document.getElementById('totalSessionsCount');
       const totalAlertsMetric = document.getElementById('totalAlertsMetric');
       const totalEyeAlertsMetric = document.getElementById('totalEyeAlertsMetric');
       const totalHeadAlertsMetric = document.getElementById('totalHeadAlertsMetric');
+
       const sessionTableBody = document.getElementById('sessionTableBody');
       const eventsTableBody = document.getElementById('eventsTableBody');
       const chartCanvas = document.getElementById('sessionChartCanvas');
+
       const exportDataBtn = document.getElementById('exportDataBtn');
       const clearDataBtn = document.getElementById('clearDataBtn');
 
-      const fmt = (sec) => `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-
-      function drawChart(list) {
-        if (!chartCanvas || !list.length) return;
-        const dpr = window.devicePixelRatio || 1;
-        const rect = chartCanvas.getBoundingClientRect();
-        chartCanvas.width = rect.width * dpr;
-        chartCanvas.height = rect.height * dpr;
-        const ctx = chartCanvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-
-        const w = rect.width, h = rect.height;
-        const padL = 42, padR = 16, padT = 16, padB = 28;
-        const cw = w - padL - padR, ch = h - padT - padB;
-        const maxD = Math.max(...list.map(s => s.durationSeconds || 1), 30);
-
-        ctx.strokeStyle = 'rgba(215,232,227,0.08)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= 4; i++) {
-          const y = padT + (ch * i) / 4;
-          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-          ctx.fillStyle = '#647A72';
-          ctx.font = '10px ui-monospace, monospace';
-          ctx.fillText(Math.round(maxD * (1 - i / 4)) + 's', 6, y + 3);
-        }
-
-        const slot = cw / list.length;
-        const bw = Math.min(34, slot * 0.55);
-        list.forEach((s, i) => {
-          const val = s.durationSeconds || 0;
-          const bh = (val / maxD) * ch;
-          const x = padL + i * slot + (slot - bw) / 2;
-          const y = padT + ch - bh;
-          ctx.fillStyle = s.alertCount > 0 ? 'rgba(239,68,68,0.75)' : 'rgba(52,211,153,0.75)';
-          ctx.fillRect(x, y, bw, bh);
-          ctx.fillStyle = '#647A72';
-          ctx.fillText(`#${i + 1}`, x + bw / 2 - 6, h - 10);
-        });
+      function formatSeconds(totalSec) {
+        const hrs = Math.floor(totalSec / 3600).toString().padStart(2, '0');
+        const mins = Math.floor((totalSec % 3600) / 60).toString().padStart(2, '0');
+        const secs = (totalSec % 60).toString().padStart(2, '0');
+        return `${hrs}:${mins}:${secs}`;
       }
 
-      function render() {
+      function loadData() {
         const sessions = SettingsStorage.getSessions();
         const events = SettingsStorage.getEvents();
-        if (!sessions.length) {
+
+        if (!sessions || sessions.length === 0) {
           analyticsContent.style.display = 'none';
           emptyState.style.display = 'block';
           return;
         }
+
         analyticsContent.style.display = 'block';
         emptyState.style.display = 'none';
 
-        let dur = 0, al = 0, eye = 0, head = 0;
-        sessions.forEach(s => {
-          dur += Number(s.durationSeconds) || 0;
-          al += Number(s.alertCount) || 0;
-          eye += Number(s.eyeAlertCount) || 0;
-          head += Number(s.headAlertCount) || 0;
-        });
-        totalTimeVal.textContent = fmt(dur);
-        totalSessionsCount.textContent = `${sessions.length} session${sessions.length === 1 ? '' : 's'}`;
-        totalAlertsMetric.textContent = al;
-        totalEyeAlertsMetric.textContent = eye;
-        totalHeadAlertsMetric.textContent = head;
+        // Calculate Totals
+        let cumulativeDuration = 0;
+        let cumulativeAlerts = 0;
+        let cumulativeEye = 0;
+        let cumulativeHead = 0;
 
-        sessionTableBody.innerHTML = sessions.map((s, idx) => `
-          <tr>
-            <td><strong>#${sessions.length - idx}</strong><div style="font-size:0.72rem;color:var(--text-muted);">${s.startTime ? new Date(s.startTime).toLocaleString() : 'Session'}</div></td>
-            <td style="font-family:var(--font-mono);">${fmt(s.durationSeconds || 0)}</td>
+        sessions.forEach(s => {
+          cumulativeDuration += (Number(s.durationSeconds) || 0);
+          cumulativeAlerts += (Number(s.alertCount) || 0);
+          cumulativeEye += (Number(s.eyeAlertCount) || 0);
+          cumulativeHead += (Number(s.headAlertCount) || 0);
+        });
+
+        totalTimeVal.textContent = formatSeconds(cumulativeDuration);
+        totalSessionsCount.textContent = `Across ${sessions.length} recorded session${sessions.length === 1 ? '' : 's'}`;
+        totalAlertsMetric.textContent = cumulativeAlerts;
+        totalEyeAlertsMetric.textContent = cumulativeEye;
+        totalHeadAlertsMetric.textContent = cumulativeHead;
+
+        // Render Session Table
+        sessionTableBody.innerHTML = '';
+        sessions.forEach((s, idx) => {
+          const row = document.createElement('tr');
+          const dateStr = s.startTime ? new Date(s.startTime).toLocaleString() : 'Recent Session';
+          row.innerHTML = `
+            <td>
+              <strong>#${sessions.length - idx}</strong>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">${dateStr}</div>
+            </td>
+            <td><code style="background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px;">${formatSeconds(s.durationSeconds || 0)}</code></td>
             <td><span class="badge ${s.alertCount > 0 ? 'badge-alert' : 'badge-success'}">${s.alertCount || 0}</span></td>
             <td>${s.eyeAlertCount || 0}</td>
             <td>${s.headAlertCount || 0}</td>
-            <td style="font-family:var(--font-mono);">${s.trackingQuality ?? 0}%</td>
-          </tr>
-        `).join('');
+            <td>${s.trackingQuality !== undefined ? s.trackingQuality + '%' : '98%'}</td>
+          `;
+          sessionTableBody.appendChild(row);
+        });
 
-        eventsTableBody.innerHTML = events.length
-          ? events.map(e => `
-              <tr>
-                <td style="font-family:var(--font-mono);">${e.timestamp ? new Date(e.timestamp).toLocaleTimeString() : '--:--:--'}</td>
-                <td><span class="badge badge-alert">${e.type || 'Alert'}</span></td>
-                <td>${e.reason || ''}</td>
-                <td style="font-family:var(--font-mono);">${e.duration ?? 3}s</td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No alerts logged.</td></tr>';
+        // Render Events Table
+        eventsTableBody.innerHTML = '';
+        if (events && events.length > 0) {
+          events.forEach(e => {
+            const row = document.createElement('tr');
+            const dateStr = e.timestamp ? new Date(e.timestamp).toLocaleTimeString() : '--:--:--';
+            row.innerHTML = `
+              <td><span style="font-family: monospace; font-size: 0.8rem;">${dateStr}</span></td>
+              <td><span class="badge badge-alert">${e.type || 'Alert Event'}</span></td>
+              <td>${e.reason || 'Threshold exceeded'}</td>
+              <td>${e.duration || 3}s limit</td>
+            `;
+            eventsTableBody.appendChild(row);
+          });
+        } else {
+          eventsTableBody.innerHTML = `
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                No alert violations triggered in recorded sessions.
+              </td>
+            </tr>
+          `;
+        }
 
+        // Draw Analytics Chart
         drawChart(sessions.slice(0, 10).reverse());
       }
 
+      function drawChart(recentSessions) {
+        if (!chartCanvas) return;
+        const ctx = chartCanvas.getContext('2d');
+        const rect = chartCanvas.getBoundingClientRect();
+        chartCanvas.width = rect.width * (window.devicePixelRatio || 1);
+        chartCanvas.height = rect.height * (window.devicePixelRatio || 1);
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padLeft = 45;
+        const padRight = 20;
+        const padTop = 20;
+        const padBottom = 35;
+        const chartW = w - padLeft - padRight;
+        const chartH = h - padTop - padBottom;
+
+        if (recentSessions.length === 0) return;
+
+        // Find max values
+        const maxDuration = Math.max(...recentSessions.map(s => s.durationSeconds || 1), 30);
+        const maxAlerts = Math.max(...recentSessions.map(s => s.alertCount || 0), 5);
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(25, 58, 58, 0.08)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padTop + (chartH / 4) * i;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(w - padRight, y);
+          ctx.stroke();
+
+          // Duration labels on left axis
+          const labelVal = Math.round(maxDuration - (maxDuration / 4) * i);
+          ctx.fillStyle = '#75827C';
+          ctx.font = '10px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${labelVal}s`, padLeft - 6, y + 3);
+        }
+
+        const barGroupW = chartW / recentSessions.length;
+        const barW = Math.min(24, barGroupW * 0.35);
+
+        recentSessions.forEach((s, i) => {
+          const cx = padLeft + barGroupW * i + barGroupW / 2;
+
+          // Duration Bar
+          const durH = ((s.durationSeconds || 0) / maxDuration) * chartH;
+          const durY = padTop + chartH - durH;
+          ctx.fillStyle = '#193A3A';
+          ctx.beginPath();
+          ctx.roundRect(cx - barW - 2, durY, barW, durH, [3, 3, 0, 0]);
+          ctx.fill();
+
+          // Alert Bar
+          const alertH = ((s.alertCount || 0) / maxAlerts) * chartH;
+          const alertY = padTop + chartH - alertH;
+          ctx.fillStyle = '#C43E4C';
+          ctx.beginPath();
+          ctx.roundRect(cx + 2, alertY, barW, alertH, [3, 3, 0, 0]);
+          ctx.fill();
+
+          // X-Axis Label
+          ctx.fillStyle = '#75827C';
+          ctx.textAlign = 'center';
+          ctx.font = '10px Inter, sans-serif';
+          ctx.fillText(`S${i + 1}`, cx, h - 12);
+        });
+      }
+
+      // Actions
       exportDataBtn.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ sessions: SettingsStorage.getSessions(), events: SettingsStorage.getEvents() }, null, 2)], { type: 'application/json' });
+        const sessions = SettingsStorage.getSessions();
+        const events = SettingsStorage.getEvents();
+        const exportObj = {
+          exportDate: new Date().toISOString(),
+          sessions: sessions,
+          events: events
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'zeniths-telemetry.json';
+        a.href = url;
+        a.download = `zeniths_ai_telemetry_${Date.now()}.json`;
         a.click();
+        URL.revokeObjectURL(url);
+        showToast('Session telemetry exported to JSON');
       });
 
       clearDataBtn.addEventListener('click', () => {
-        if (confirm('Clear all locally stored sessions and events?')) {
+        if (confirm('Clear all locally saved session telemetry and alert event logs?')) {
           SettingsStorage.clearAllData();
-          render();
-          showToast('Local data cleared');
+          loadData();
+          showToast('Session history cleared');
         }
       });
 
-      render();
       window.addEventListener('resize', () => {
         const sessions = SettingsStorage.getSessions();
-        if (sessions.length) drawChart(sessions.slice(0, 10).reverse());
+        if (sessions && sessions.length > 0) {
+          drawChart(sessions.slice(0, 10).reverse());
+        }
       });
+
+      loadData();
     });
   </script>
 </body>

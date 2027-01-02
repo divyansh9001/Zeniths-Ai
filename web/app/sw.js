@@ -1,11 +1,11 @@
-const CACHE_NAME = 'zeniths-ai-v4';
+const CACHE_NAME = 'zeniths-ai-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './performance.html',
   './settings.html',
   './manifest.json',
-  './css/app.css',
+  './css/style.css',
   './js/settings-storage.js',
   './js/esp32-bridge.js',
   './js/detection-engine.js',
