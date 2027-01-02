@@ -2,7 +2,6 @@
 
 > "Stay Aware. Stay Alert."
 
-**Created by:** Divyansh Arora (Class IX, D.A.V. Public School, East of Loni Road), Aagastya Verma (Class IX, D.A.V. Public School East of Loni Road) & Lavyansh Verma (Class IX, D.A.V. Public School East of Loni Road)
 
 ZENITHS AI is a client-side computer vision system designed for real-time vigilance monitoring, eye closure detection, and head orientation analysis — running **100% on-device** with zero server uploads.
 
