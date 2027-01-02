@@ -27,7 +27,7 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F4F6F2');
   }
-  let isDark = localStorage.getItem('zeniths_theme') === 'dark';
+  let isDark = localStorage.getItem('zeniths_theme') !== 'light';
   applyTheme(isDark);
   themeFab.addEventListener('click', () => {
     isDark = !isDark;

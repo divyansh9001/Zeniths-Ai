@@ -72,16 +72,14 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.8' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.8' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.9' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.9' }}
           body: |
             ## Major Changes
-            - Redesigned Home tab with crisp **Drive safe.** hero card, live GPS locate/copy chip, and 2×2 Roadside Help grid
-            - Replaced AI helper & Open Monitor button with real Indian emergency dials (**SOS 112**, **Highway 1033**, **Ambulance 108**, **Police 100**)
-            - Added smooth spring open/close animations on all popups and backdrop click-to-dismiss
+            - Set **OLED Black + Charcoal + Warm Cream** dark mode as the default launch theme
 
             ## Minor Changes
-            - Cleaner card labels (`Help` instead of `Request`) and balanced 2×2 emergency strip
+            - Updated `<meta name="theme-color">` to `#000000` so Android status bar matches on launch
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe
