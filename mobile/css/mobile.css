@@ -1046,3 +1046,65 @@ dialog.is-closing::backdrop {
 .assist-title, .assist-btn {
   font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
 }
+
+/* Final Polish: Open Hero Title, Clean GPS Card, Monitor Mood Presets */
+.editorial-hero {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 20px 8px 22px;
+  margin-bottom: 4px;
+}
+.gps-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.gps-info { display: flex; flex-direction: column; min-width: 0; }
+.gps-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.gps-coords { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; color: var(--text); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gps-action-btn {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 180ms var(--spring);
+}
+.gps-action-btn:active { transform: scale(0.94); }
+
+.mood-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mood-pill {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms var(--ease), color 200ms var(--ease), transform 160ms var(--spring);
+}
+.mood-pill.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.mood-pill:active { transform: scale(0.94); }

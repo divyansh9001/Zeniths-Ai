@@ -406,6 +406,32 @@
     window.addEventListener('pointercancel', onSlideEnd);
   });
 
+  // Monitor Mood Presets (auto-tunes detection sensitivity & delay)
+  const MOOD_PRESETS = {
+    fresh:   { label: 'Fresh',   alertDuration: 3.5, eyeThreshold: 0.19, soundVolume: 0.80, dashboardMode: true },
+    tired:   { label: 'Tired',   alertDuration: 1.5, eyeThreshold: 0.23, soundVolume: 1.00, dashboardMode: false },
+    night:   { label: 'Night',   alertDuration: 2.0, eyeThreshold: 0.22, soundVolume: 0.95, dashboardMode: true },
+    highway: { label: 'Highway', alertDuration: 2.5, eyeThreshold: 0.21, soundVolume: 1.00, dashboardMode: true }
+  };
+  document.querySelectorAll('.mood-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const p = MOOD_PRESETS[pill.dataset.mood];
+      if (!p) return;
+      document.querySelectorAll('.mood-pill').forEach((b) => b.classList.toggle('active', b === pill));
+      currentVol = p.soundVolume;
+      SettingsStorage.saveSettings({
+        alertDuration: p.alertDuration,
+        eyeThreshold: p.eyeThreshold,
+        soundVolume: p.soundVolume,
+        dashboardMode: p.dashboardMode,
+        soundEnabled: true
+      });
+      loadSettingsUI();
+      engine.loadSettings();
+      toast(`${p.label}: ${p.alertDuration}s alert`);
+    });
+  });
+
   loadSettingsUI();
   renderStats();
 })();

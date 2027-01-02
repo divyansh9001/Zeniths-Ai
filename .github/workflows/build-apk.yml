@@ -72,15 +72,16 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.10' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.10' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.11' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.11' }}
           body: |
             ## Major Changes
-            - Replaced Drive safe hero with centered editorial **Stay Aware. *Stay Alert.*** hero (`Newsreader` italic + `Plus Jakarta Sans`)
-            - Unique action labels on every Roadside Help card: **Fix a Flat**, **Find Fuel**, **Jump Steps**, **Find Tow**
+            - Removed hero box outline — **Stay Aware. *Stay Alert.*** now sits cleanly as an open editorial title
+            - Moved GPS into a dedicated card under **Roadside Help** with a proper **Locate & Copy** button
+            - Added **Fresh / Tired / Night / Highway** mood presets in Monitor that auto-tune alert delay, EAR sensitivity, dashboard mode, and volume
 
             ## Minor Changes
-            - Upgraded Roadside Help heading & card typography to `Plus Jakarta Sans`
+            - Final polish across spacing, typography, and OLED black default theme
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe

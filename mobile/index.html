@@ -45,7 +45,7 @@
       <!-- TAB 1: HOME -->
       <section class="view active" id="view-home" aria-label="Home">
         <div class="view-inner">
-          <div class="home-hero editorial-hero">
+          <div class="editorial-hero">
             <div class="hero-pill">
               <span class="home-brand-dot"></span>
               <span>INTELLIGENT COMPUTER VISION</span>
@@ -53,10 +53,6 @@
             <h1 class="home-title">Stay Aware.</h1>
             <div class="home-title-italic">Stay Alert.</div>
             <p class="home-sub">Real-time eye tracking, head orientation analysis, and distraction alerts—processed entirely on your device.</p>
-            <div class="gps-row" style="margin-top:16px;padding-top:12px;">
-              <span class="row-sub" id="gpsText">GPS: tap to locate</span>
-              <button type="button" class="gps-btn" id="gpsBtn">Locate / Copy</button>
-            </div>
           </div>
 
           <div class="section-label roadside-heading">Roadside Help</div>
@@ -96,6 +92,14 @@
               <div class="assist-sub">Nearest service center</div>
               <button class="assist-btn" data-issue="towing">Find Tow</button>
             </div>
+          </div>
+
+          <div class="gps-card">
+            <div class="gps-info">
+              <span class="gps-label">Current Location</span>
+              <span class="gps-coords" id="gpsText">Tap to locate GPS</span>
+            </div>
+            <button type="button" class="gps-action-btn" id="gpsBtn">Locate &amp; Copy</button>
           </div>
 
           <div class="section-label">Emergency (India)</div>
@@ -150,6 +154,13 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="mood-strip" role="group" aria-label="Driving mood presets">
+          <button type="button" class="mood-pill active" data-mood="fresh">Fresh</button>
+          <button type="button" class="mood-pill" data-mood="tired">Tired</button>
+          <button type="button" class="mood-pill" data-mood="night">Night</button>
+          <button type="button" class="mood-pill" data-mood="highway">Highway</button>
         </div>
 
         <div class="control-dock">
