@@ -985,3 +985,64 @@ dialog.is-closing::backdrop {
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+/* Editorial Hero & Refined Typography */
+.editorial-hero {
+  text-align: center;
+  padding: 28px 20px 18px;
+}
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+.editorial-hero .home-title {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-size: 2.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1.08;
+}
+.home-title-italic {
+  font-family: 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.15rem;
+  line-height: 1.12;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.editorial-hero .home-sub {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 300px;
+  margin: 0 auto;
+}
+.editorial-hero .gps-row {
+  text-align: left;
+}
+.roadside-heading {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  padding: 2px 4px 10px;
+}
+.assist-title, .assist-btn {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+}

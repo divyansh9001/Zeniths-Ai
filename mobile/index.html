@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>ZENITHS AI</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/mobile.css">
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
 </head>
@@ -42,20 +45,21 @@
       <!-- TAB 1: HOME -->
       <section class="view active" id="view-home" aria-label="Home">
         <div class="view-inner">
-          <div class="home-hero">
-            <div class="home-hero-top">
+          <div class="home-hero editorial-hero">
+            <div class="hero-pill">
               <span class="home-brand-dot"></span>
-              <span class="home-kicker">ZENITHS</span>
+              <span>INTELLIGENT COMPUTER VISION</span>
             </div>
-            <h1 class="home-title">Drive safe.</h1>
-            <p class="home-sub">Roadside help, live GPS &amp; emergency numbers.</p>
-            <div class="gps-row" style="margin-top:14px;padding-top:12px;">
+            <h1 class="home-title">Stay Aware.</h1>
+            <div class="home-title-italic">Stay Alert.</div>
+            <p class="home-sub">Real-time eye tracking, head orientation analysis, and distraction alerts—processed entirely on your device.</p>
+            <div class="gps-row" style="margin-top:16px;padding-top:12px;">
               <span class="row-sub" id="gpsText">GPS: tap to locate</span>
               <button type="button" class="gps-btn" id="gpsBtn">Locate / Copy</button>
             </div>
           </div>
 
-          <div class="section-label">Roadside Help</div>
+          <div class="section-label roadside-heading">Roadside Help</div>
           <div class="assist-grid">
             <div class="assist-card" data-issue="tire">
               <div class="assist-icon">
@@ -63,7 +67,7 @@
               </div>
               <div class="assist-title">Flat Tire</div>
               <div class="assist-sub">Replacement or repair</div>
-              <button class="assist-btn" data-issue="tire">Help</button>
+              <button class="assist-btn" data-issue="tire">Fix a Flat</button>
             </div>
 
             <div class="assist-card" data-issue="fuel">
@@ -72,7 +76,7 @@
               </div>
               <div class="assist-title">Out of Fuel</div>
               <div class="assist-sub">Gas or EV top-up</div>
-              <button class="assist-btn" data-issue="fuel">Help</button>
+              <button class="assist-btn" data-issue="fuel">Find Fuel</button>
             </div>
 
             <div class="assist-card" data-issue="jumpstart">
@@ -81,7 +85,7 @@
               </div>
               <div class="assist-title">Jumpstart</div>
               <div class="assist-sub">Battery check &amp; start</div>
-              <button class="assist-btn" data-issue="jumpstart">Help</button>
+              <button class="assist-btn" data-issue="jumpstart">Jump Steps</button>
             </div>
 
             <div class="assist-card" data-issue="towing">
@@ -90,7 +94,7 @@
               </div>
               <div class="assist-title">Towing</div>
               <div class="assist-sub">Nearest service center</div>
-              <button class="assist-btn" data-issue="towing">Help</button>
+              <button class="assist-btn" data-issue="towing">Find Tow</button>
             </div>
           </div>
 
