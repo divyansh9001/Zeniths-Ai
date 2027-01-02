@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F6F2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ZENITHS AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+</head>
+<body>
+  <div class="app">
+    <main class="views">
+      <!-- TAB 1: MONITOR -->
+      <section class="view view-monitor active" id="view-monitor" aria-label="Monitor">
+        <div class="viewfinder" id="viewfinder">
+          <div class="vf-top">
+            <span class="glass-pill">
+              <span class="dot" id="statusDot"></span>
+              <span id="statusText">Standby</span>
+            </span>
+            <span class="glass-pill" id="fpsPill">-- FPS</span>
+          </div>
+
+          <div class="vf-empty" id="vfEmpty">
+            <div class="vf-reticle">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <div class="vf-empty-title">ZENITHS AI</div>
+            <div class="vf-empty-sub">Tap Start to begin on-device FaceMesh monitoring</div>
+          </div>
+
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <canvas id="landmarkCanvas"></canvas>
+
+          <div class="vf-bottom">
+            <div class="vf-alert-toast" id="alertToast">ALERT ACTIVE</div>
+            <div class="vf-metrics">
+              <div class="vf-stat">
+                <span class="vf-stat-k">EAR</span>
+                <span class="vf-stat-v" id="earVal">--</span>
+              </div>
+              <div class="vf-stat" style="flex:1; padding: 0 10px;">
+                <span class="vf-stat-k" style="margin-bottom:5px;" id="timerLabel">Timer 0.0s</span>
+                <div class="vf-bar-wrap"><div class="vf-bar" id="timerBar"></div></div>
+              </div>
+              <div class="vf-stat" style="text-align:right;">
+                <span class="vf-stat-k">Head</span>
+                <span class="vf-stat-v" id="yawVal">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-dock">
+          <button class="ctrl-icon active" id="meshBtn" aria-label="Toggle FaceMesh">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><polyline points="22 8.5 12 15.5 2 8.5"></polyline></svg>
+          </button>
+
+          <button class="ctrl-main" id="toggleRunBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="runIcon"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span id="runLabel">Start</span>
+          </button>
+
+          <button class="ctrl-icon active" id="muteBtn" aria-label="Toggle Audio">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: STATS -->
+      <section class="view" id="view-stats" aria-label="Stats">
+        <div class="page-head">
+          <h1 class="page-title">Stats</h1>
+          <button class="text-btn" id="clearStatsBtn">Clear</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="glass-card"><div class="kpi-label">Total Time</div><div class="kpi-val" id="kpiTime">00:00</div></div>
+          <div class="glass-card"><div class="kpi-label">Alerts</div><div class="kpi-val" id="kpiAlerts">0</div></div>
+          <div class="glass-card"><div class="kpi-label">Eye Events</div><div class="kpi-val" id="kpiEye">0</div></div>
+          <div class="glass-card"><div class="kpi-label">Head Events</div><div class="kpi-val" id="kpiHead">0</div></div>
+        </div>
+
+        <div class="section-label">Recent Sessions</div>
+        <div class="group" id="sessionsList">
+          <div class="row"><span class="row-sub">No sessions recorded yet</span></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section class="view" id="view-settings" aria-label="Settings">
+        <div class="page-head">
+          <h1 class="page-title">Settings</h1>
+          <button class="text-btn" id="resetSettingsBtn" style="color:var(--primary);">Reset</button>
+        </div>
+
+        <div class="section-label">Detection</div>
+        <div class="group">
+          <div class="row row-stack">
+            <div style="display:flex;justify-content:space-between;width:100%;">
+              <span class="row-title">Alert Delay</span>
+              <span class="row-val" id="delayVal">3.0s</span>
+            </div>
+            <input type="range" id="delaySlider" min="1" max="10" step="0.5" value="3">
+          </div>
+          <div class="row">
+            <div><div class="row-title">Eye Closure</div><div class="row-sub">EAR tracking</div></div>
+            <label class="ios-switch"><input type="checkbox" id="eyeSwitch" checked><span class="ios-track"></span></label>
+          </div>
+          <div class="row">
+            <div><div class="row-title">Head Turn</div><div class="row-sub">Horizontal yaw tracking</div></div>
+            <label class="ios-switch"><input type="checkbox" id="headSwitch" checked><span class="ios-track"></span></label>
+          </div>
+        </div>
+
+        <div class="section-label">Alerts &amp; Performance</div>
+        <div class="group">
+          <div class="row">
+            <div><div class="row-title">Alarm Sound</div><div class="row-sub">Dual-tone Web Audio</div></div>
+            <label class="ios-switch"><input type="checkbox" id="soundSwitch" checked><span class="ios-track"></span></label>
+          </div>
+          <div class="row row-stack">
+            <div style="display:flex;justify-content:space-between;width:100%;">
+              <span class="row-title">Volume</span>
+              <span class="row-val" id="volVal">85%</span>
+            </div>
+            <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.85">
+          </div>
+          <div class="row">
+            <div><div class="row-title">Vibration</div><div class="row-sub">Haptic pulse on alert</div></div>
+            <label class="ios-switch"><input type="checkbox" id="vibSwitch" checked><span class="ios-track"></span></label>
+          </div>
+          <div class="row">
+            <div><div class="row-title">Keep Screen Awake</div><div class="row-sub">Wake Lock during monitoring</div></div>
+            <label class="ios-switch"><input type="checkbox" id="wakeSwitch" checked><span class="ios-track"></span></label>
+          </div>
+          <div class="row row-stack">
+            <span class="row-title">Frame Rate Cap</span>
+            <select id="fpsSelect">
+              <option value="15">15 FPS · Battery Saver</option>
+              <option value="24" selected>24 FPS · Balanced</option>
+              <option value="30">30 FPS · Smooth</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="group">
+          <summary><span>Optional ESP32 Link</span><span class="row-sub">Tap to expand</span></summary>
+          <div class="row">
+            <div class="row-title">Enable ESP32 Bridge</div>
+            <label class="ios-switch"><input type="checkbox" id="esp32Switch"><span class="ios-track"></span></label>
+          </div>
+          <div class="row row-stack">
+            <span class="row-sub">ESP32-CAM Stream URL (blank = phone camera)</span>
+            <input type="url" id="esp32CamInput" placeholder="http://192.168.4.1:81/stream">
+          </div>
+          <div class="row row-stack">
+            <span class="row-sub">ESP32 Alert Endpoint (ws:// or http://)</span>
+            <input type="url" id="esp32CtrlInput" placeholder="ws://192.168.4.1/ws">
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- Floating iOS Frosted Tab Bar -->
+    <nav class="tabbar" role="tablist" aria-label="Primary navigation">
+      <div class="tab-indicator" id="tabIndicator"></div>
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="monitor" data-idx="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        <span>Monitor</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="stats" data-idx="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Stats</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="settings" data-idx="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <dialog id="confirmDialog" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle" style="font-size:1.05rem;margin-bottom:6px;color:var(--primary);">Confirm</h3>
+    <p id="dlgBody" style="font-size:0.84rem;color:var(--muted);"></p>
+    <form method="dialog" class="dialog-actions">
+      <button value="cancel" class="dlg-btn dlg-cancel" autofocus>Cancel</button>
+      <button value="confirm" class="dlg-btn dlg-confirm">Confirm</button>
+    </form>
+  </dialog>
+
+  <script src="js/settings-storage.js"></script>
+  <script src="js/esp32-bridge.js"></script>
+  <script src="js/detection-engine.js"></script>
+  <script src="js/mobile-app.js"></script>
+</body>
+</html>

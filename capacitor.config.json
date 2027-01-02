@@ -1,7 +1,7 @@
 {
   "appId": "com.zeniths.ai",
   "appName": "ZENITHS AI",
-  "webDir": "web/app",
+  "webDir": "mobile",
   "server": {
     "androidScheme": "https"
   },
