@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   soundTone: 'urgent',          // 'calm' (720Hz), 'standard' (880Hz), 'urgent' (1080Hz dual-frequency alert)
   selectedCameraId: '',         // selected video device ID
   meshOverlayEnabled: true,     // draw subtle landmark mesh on canvas
+  dashboardMode: true,          // wider yaw tolerance for dashboard camera mount & wheel glances
   targetFps: 24,                // inference rate cap (15, 24, 30) for battery/performance
   wakeLockEnabled: true,        // keep screen awake during active monitoring
   vibrationEnabled: true,       // vibrate on mobile/APK alerts

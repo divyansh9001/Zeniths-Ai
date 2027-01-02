@@ -3,7 +3,7 @@ name: Auto-Release APK & Desktop App
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["27.*", "v*"]
     paths:
       - "mobile/**"
       - "web/app/**"
@@ -72,9 +72,22 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI Latest Build' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '27.0.4' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ZENITHS AI {0}', github.ref_name) || 'ZENITHS AI 27.0.4' }}
+          body: |
+            ## Major Changes
+            - Dedicated minimal phone-first Android APK UI (`mobile/`) separate from the web app
+            - Lost-face / extreme head-turn alert tracking (`faceLostStart` timer)
+            - Dashboard Mount Mode with wider gaze zone for steering-wheel glances
+            - Dark Mode (deep pine-obsidian night palette) persisted in localStorage
+            - Signed release APK (`zeniths-release.jks`) for seamless in-place updates
+
+            ## Minor Changes
+            - Removed Android WebView default grey video play-button placeholder (`poster` + opacity fade)
+            - Fixed collapsible Optional ESP32 Link `<details>` layout/switch glitches
+            - Lowered FaceMesh detection/tracking confidence to `0.4` for better side-angle tracking
+            - Added frosted liquid-glass surfaces and iOS-style tab/modal animations
           files: |
             release-assets/Zeniths-ai.apk
             release-assets/*.exe
-          generate_release_notes: true
+          generate_release_notes: false

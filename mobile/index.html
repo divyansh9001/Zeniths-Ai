@@ -35,7 +35,7 @@
             <div class="vf-empty-sub">Tap Start to begin on-device FaceMesh monitoring</div>
           </div>
 
-          <video id="webcamVideo" autoplay playsinline muted></video>
+          <video id="webcamVideo" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
           <canvas id="landmarkCanvas"></canvas>
 
           <div class="vf-bottom">
@@ -100,8 +100,20 @@
           <button class="text-btn" id="resetSettingsBtn" style="color:var(--primary);">Reset</button>
         </div>
 
+        <div class="section-label">Appearance</div>
+        <div class="group">
+          <div class="row">
+            <div><div class="row-title">Dark Mode</div><div class="row-sub">Deep pine-obsidian night palette</div></div>
+            <label class="ios-switch"><input type="checkbox" id="darkSwitch"><span class="ios-track"></span></label>
+          </div>
+        </div>
+
         <div class="section-label">Detection</div>
         <div class="group">
+          <div class="row">
+            <div><div class="row-title">Dashboard Mount Mode</div><div class="row-sub">Wider gaze zone for steering-wheel glances</div></div>
+            <label class="ios-switch"><input type="checkbox" id="dashSwitch" checked><span class="ios-track"></span></label>
+          </div>
           <div class="row row-stack">
             <div style="display:flex;justify-content:space-between;width:100%;">
               <span class="row-title">Alert Delay</span>

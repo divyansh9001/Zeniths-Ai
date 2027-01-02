@@ -53,6 +53,8 @@ class AlertAIDetectionEngine {
     // Detection variables
     this.eyeStart = null;
     this.headStart = null;
+    this.faceLostStart = null;
+    this.hadFaceLock = false;
     this.activeHead = null;
     this.alertActive = false;
     this.activeAlertTypes = new Set();
@@ -91,8 +93,9 @@ class AlertAIDetectionEngine {
     this.eyeDetectionEnabled = s.eyeDetectionEnabled !== false;
     this.headDetectionEnabled = s.headDetectionEnabled !== false;
     this.eyeThreshold = num(s.eyeThreshold, 0.20);
-    this.leftThreshold = num(s.leftThreshold, 0.40);
-    this.rightThreshold = num(s.rightThreshold, 0.60);
+    this.dashboardMode = s.dashboardMode !== false;
+    this.leftThreshold = this.dashboardMode ? Math.min(num(s.leftThreshold, 0.40), 0.34) : num(s.leftThreshold, 0.40);
+    this.rightThreshold = this.dashboardMode ? Math.max(num(s.rightThreshold, 0.60), 0.66) : num(s.rightThreshold, 0.60);
     this.soundEnabled = s.soundEnabled !== false;
     this.soundVolume = num(s.soundVolume, 0.85);
     this.soundTone = s.soundTone || 'urgent';
@@ -548,23 +551,41 @@ class AlertAIDetectionEngine {
       this.eyeStart = null;
       this.headStart = null;
       this.activeHead = null;
-      this.clearAlert();
+
+      let lostElapsed = 0;
+      if (this.hadFaceLock) {
+        const nowLost = Date.now();
+        if (this.faceLostStart === null) this.faceLostStart = nowLost;
+        lostElapsed = (nowLost - this.faceLostStart) / 1000;
+        if (lostElapsed >= this.alertDuration) {
+          this.triggerAlert(`Face turned away for ${this.alertDuration}s`, 'HEAD');
+        }
+      } else {
+        this.clearAlert();
+      }
 
       this.onStatusUpdate({
         cameraStatus: 'Connected',
         faceDetected: false,
         eyeStatus: 'NO FACE',
         earValue: null,
-        headDirection: 'NO FACE',
+        headDirection: 'AWAY',
         headRatio: null,
         eyeElapsed: 0,
-        headElapsed: 0,
-        alertActive: false,
-        alertReason: '',
-        message: 'No face detected in frame. Align within camera view.'
+        headElapsed: Math.min(lostElapsed, this.alertDuration),
+        alertActive: this.alertActive,
+        alertReason: this.lastAlertReason,
+        actualFps: this.actualFps,
+        sourceType: this.activeSourceType,
+        message: this.alertActive
+          ? `ALERT ACTIVE: ${this.lastAlertReason}`
+          : 'Face not visible. Align within camera view.'
       });
       return;
     }
+
+    this.hadFaceLock = true;
+    this.faceLostStart = null;
 
     this.faceFound = true;
     this.faceDetectedFrames++;
@@ -680,8 +701,8 @@ class AlertAIDetectionEngine {
     this.faceMesh.setOptions({
       maxNumFaces: 1,
       refineLandmarks: true,
-      minDetectionConfidence: 0.5,
-      minTrackingConfidence: 0.5
+      minDetectionConfidence: 0.4,
+      minTrackingConfidence: 0.4
     });
 
     this.faceMesh.onResults((results) => this.onResults(results));
@@ -909,6 +930,8 @@ class AlertAIDetectionEngine {
 
     this.eyeStart = null;
     this.headStart = null;
+    this.faceLostStart = null;
+    this.hadFaceLock = false;
     this.activeHead = null;
     this.earHistory = [];
     this.faceFound = false;

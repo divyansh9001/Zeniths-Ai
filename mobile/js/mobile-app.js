@@ -84,7 +84,24 @@
     `).join('');
   }
 
+  // Theme (Dark / Light mode)
+  const darkSwitch = $('darkSwitch');
+  function applyTheme(isDark) {
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#0B1312' : '#F4F6F2');
+  }
+  const savedTheme = localStorage.getItem('zeniths_theme') === 'dark';
+  darkSwitch.checked = savedTheme;
+  applyTheme(savedTheme);
+  darkSwitch.addEventListener('change', () => {
+    const isDark = darkSwitch.checked;
+    localStorage.setItem('zeniths_theme', isDark ? 'dark' : 'light');
+    applyTheme(isDark);
+  });
+
   // Settings binding (auto-save on change)
+  const dashSwitch = $('dashSwitch');
   const delaySlider = $('delaySlider');
   const delayVal = $('delayVal');
   const eyeSwitch = $('eyeSwitch');
@@ -101,6 +118,7 @@
 
   function loadSettingsUI() {
     const s = SettingsStorage.getSettings();
+    dashSwitch.checked = s.dashboardMode !== false;
     delaySlider.value = s.alertDuration;
     delayVal.textContent = Number(s.alertDuration).toFixed(1) + 's';
     eyeSwitch.checked = s.eyeDetectionEnabled !== false;
@@ -120,6 +138,7 @@
 
   function saveAll(showMsg = false) {
     SettingsStorage.saveSettings({
+      dashboardMode: dashSwitch.checked,
       alertDuration: Number(delaySlider.value),
       eyeDetectionEnabled: eyeSwitch.checked,
       headDetectionEnabled: headSwitch.checked,
@@ -141,7 +160,7 @@
   delaySlider.addEventListener('change', () => saveAll(true));
   volSlider.addEventListener('input', () => { volVal.textContent = Math.round(volSlider.value * 100) + '%'; });
   volSlider.addEventListener('change', () => saveAll(true));
-  [eyeSwitch, headSwitch, soundSwitch, vibSwitch, wakeSwitch, fpsSelect, esp32Switch, esp32CamInput, esp32CtrlInput].forEach((el) => {
+  [dashSwitch, eyeSwitch, headSwitch, soundSwitch, vibSwitch, wakeSwitch, fpsSelect, esp32Switch, esp32CamInput, esp32CtrlInput].forEach((el) => {
     el.addEventListener('change', () => saveAll(true));
   });
 
@@ -190,10 +209,12 @@
       fpsPill.textContent = st.actualFps ? `${st.actualFps} FPS` : '-- FPS';
 
       if (st.cameraStatus === 'Connected') {
+        vf.classList.add('is-live');
         vfEmpty.classList.add('hidden');
         statusDot.className = st.alertActive ? 'dot alert' : st.faceDetected ? 'dot live' : 'dot warn';
-        statusText.textContent = st.alertActive ? 'Alert' : st.faceDetected ? 'Locked' : 'No Face';
+        statusText.textContent = st.alertActive ? 'Alert' : st.faceDetected ? 'Locked' : 'Away';
       } else {
+        vf.classList.remove('is-live');
         vfEmpty.classList.remove('hidden');
         statusDot.className = 'dot';
         statusText.textContent = 'Standby';
