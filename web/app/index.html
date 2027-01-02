@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/glass-motion.css">
 
   <!-- MediaPipe FaceMesh Dependency -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
@@ -76,7 +77,7 @@
             <span>Threshold Settings</span>
           </a>
           <button class="btn btn-secondary btn-sm" id="testSoundBtn" title="Test Web Audio Bell">
-            <span>Test Sound</span> 🔔
+            <span>Test Sound</span> 
           </button>
         </div>
       </div>
@@ -545,7 +546,7 @@
       testSoundBtn.addEventListener('click', () => {
         engine.playTestSound();
         logEvent('Manual audio test chime triggered.');
-        showToast('Loud alert alarm tested 🔔');
+        showToast('Loud alert alarm tested ');
       });
 
       resetSessionBtn.addEventListener('click', () => {

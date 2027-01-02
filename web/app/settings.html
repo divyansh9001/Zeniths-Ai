@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/glass-motion.css">
 </head>
 <body>
 
@@ -220,7 +221,7 @@
             </div>
             <div>
               <button type="button" class="btn btn-secondary btn-sm" id="testAudioBtn">
-                <span>Play Test Chime</span> 🔔
+                <span>Play Test Chime</span> 
               </button>
             </div>
           </div>
@@ -490,7 +491,7 @@
           });
 
           setTimeout(() => audio.close(), 1400);
-          showToast(`Loud alarm tested: ${toneSelect.value.toUpperCase()} (${Math.round(vol * 100)}% vol) 🔔`);
+          showToast(`Loud alarm tested: ${toneSelect.value.toUpperCase()} (${Math.round(vol * 100)}% vol) `);
         } catch (e) {
           showToast('Audio test failed: ' + e.message);
         }
@@ -520,7 +521,7 @@
         };
 
         SettingsStorage.saveSettings(newSettings);
-        showToast('✓ Preferences saved successfully');
+        showToast('Preferences saved successfully');
       });
 
       // Native <dialog> confirmation helper

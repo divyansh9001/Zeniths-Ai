@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zeniths-ai-v3';
+const CACHE_NAME = 'zeniths-ai-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const APP_SHELL = [
   './settings.html',
   './manifest.json',
   './css/style.css',
+  './css/glass-motion.css',
   './js/settings-storage.js',
   './js/esp32-bridge.js',
   './js/detection-engine.js',
