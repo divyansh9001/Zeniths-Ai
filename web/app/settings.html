@@ -523,21 +523,43 @@
         showToast('✓ Preferences saved successfully');
       });
 
+      // Native <dialog> confirmation helper
+      const confirmDialog = document.createElement('dialog');
+      confirmDialog.setAttribute('aria-labelledby', 'confirmDialogTitle');
+      confirmDialog.innerHTML = `
+        <h3 id="confirmDialogTitle" style="margin-bottom: 8px;">Confirm Action</h3>
+        <p id="confirmDialogBody" class="text-muted" style="font-size: 0.9rem; margin-bottom: 20px;"></p>
+        <form method="dialog" style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button value="cancel" class="btn btn-secondary btn-sm" autofocus>Cancel</button>
+          <button value="confirm" class="btn btn-danger btn-sm">Confirm</button>
+        </form>
+      `;
+      document.body.appendChild(confirmDialog);
+
+      function askConfirm(title, message, onConfirm) {
+        confirmDialog.querySelector('#confirmDialogTitle').textContent = title;
+        confirmDialog.querySelector('#confirmDialogBody').textContent = message;
+        confirmDialog.onclose = () => {
+          if (confirmDialog.returnValue === 'confirm') onConfirm();
+        };
+        confirmDialog.showModal();
+      }
+
       // Reset Defaults
       resetDefaultsBtn.addEventListener('click', () => {
-        if (confirm('Reset all detection parameters to system defaults?')) {
+        askConfirm('Reset Defaults', 'Reset all detection parameters to system defaults?', () => {
           SettingsStorage.resetSettings();
           loadFormValues();
           showToast('Preferences restored to defaults');
-        }
+        });
       });
 
       // Clear Local Sessions
       clearStorageBtn.addEventListener('click', () => {
-        if (confirm('Clear all recorded session history and alert events from localStorage?')) {
+        askConfirm('Clear Session Data', 'Clear all recorded session history and alert events from localStorage?', () => {
           SettingsStorage.clearAllData();
           showToast('Locally stored session data cleared');
-        }
+        });
       });
 
       populateCameras();
